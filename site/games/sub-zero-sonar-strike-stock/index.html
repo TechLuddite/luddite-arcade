@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sub-Zero Sonar Strike</title>
+<meta name="description" content="Scan the trenches, salvage cargo and destroy the Kraken-Mech">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace; }
+  canvas { display: block; }
+  #hud { position: fixed; inset: 16px 20px auto 20px; display: flex; justify-content: space-between; font-size: 20px; pointer-events: none; }
+  .screen { position: fixed; inset: 0; display: none; place-items: center; text-align: center; pointer-events: none; background: color-mix(in srgb, var(--background) 45%, transparent); }
+  .screen.show { display: grid; }
+  .screen > div { padding: 28px 44px; border-radius: 14px; background: color-mix(in srgb, var(--background) 88%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); }
+  .screen button, .screen [data-click] { pointer-events: auto; }
+  .screen h1 { margin: 0 0 16px; font-size: 64px; letter-spacing: 4px; color: var(--accent); }
+  .screen p { margin: 8px 0; font-size: 18px; }
+  .key { color: var(--accent); }
+  .dim { color: color-mix(in srgb, var(--foreground) 55%, var(--background)); }
+  #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 18px; text-align: left; }
+</style>
+<!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
+     three.min.js beside the games, since a page opened from a file can load a
+     script next to it but not a module. -->
+<script src="../three.min.js"></script>
+<style>
+body{background:var(--ink);color:var(--ice);font-weight:bold}
+#title{background:none;text-align:left;display:none}
+#title.show{display:block}
+#title>div{background:none;border:0;padding:0;position:absolute;left:7%;top:24%;width:min(49vw,91vh)}
+#logo{width:100%;image-rendering:pixelated;margin:2.5vh 0 3vh}
+#title p,#hud,#strip{font-size:clamp(10px,1.8vh,20px);letter-spacing:.09em}
+#title p{color:var(--aqua);margin:0}
+#title button{font:900 clamp(15px,2.55vh,30px) monospace;letter-spacing:.1em;color:var(--ink);background:var(--gold);border:none;padding:1.7vh 2.3vw;box-shadow:0 .6vh var(--rust),.55vh 1.1vh var(--ink);cursor:pointer;clip-path:polygon(0 0,96% 0,100% 20%,100% 120%,0 120%)}
+#title button:hover{background:var(--ice)}
+#title button:before{content:"";display:inline-block;border:.55em solid transparent;border-left:.8em solid;margin-bottom:-.12em}
+#strip{position:absolute;bottom:5%;left:0;width:100%;text-align:center;color:var(--ice);text-shadow:1px 2px var(--ink)}
+b,.key{color:var(--gold)}
+#hud{inset:0 0 auto;padding:1.8vh 3vw;background:linear-gradient(var(--ink),transparent);text-shadow:1px 2px var(--ink);align-items:center;letter-spacing:.04em;font-size:min(1.9vh,1.65vw)}
+body:has(#title.show) #hud,body:has(#help.show) #hud{display:none}
+.screen:not(#title){background:color-mix(in srgb,var(--ink) 50%,transparent)}
+.screen:not(#title)>div{background:var(--ink);border:2px solid var(--aqua);border-radius:0;padding:4vh 4vw}
+.screen h1{color:var(--gold);font-size:min(7vh,7vw)}
+.screen p,#help table{font-size:min(2.4vh,2.6vw)}
+.dim{color:var(--aqua)}
+#hint{position:fixed;bottom:4%;text-align:center;width:100%;color:var(--ice);font-size:min(2.1vh,2.2vw);text-shadow:1px 2px var(--ink);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="hud"><span>HULL <b id="hp"></b></span><span id="zone"></span><span id="sonar"></span><span>PTS <b id="score">0</b>　 BEST <span id="best">—</span></span></div>
+<div id="hint"></div>
+<div id="title" class="screen show"><div>
+<p>/// &nbsp; ABYSSAL OPERATIONS &nbsp; • &nbsp; 01</p>
+<canvas id="logo" width="226" height="74" role="img" aria-label="Sub-Zero Sonar Strike"></canvas>
+<button id="dive">START DIVE</button>
+</div><footer id="strip"></footer></div>
+<div id="paused" class="screen"><div>
+  <h1>PAUSED</h1>
+  <p>Press <span class="key">Esc / Start</span> to resume · ? for controls</p>
+  <p class="leave">Press <span class="key">Q</span> to go back to Game Vibes</p>
+</div></div>
+
+<div id="over" class="screen"><div>
+  <h1 id="over-title">GAME OVER</h1>
+  <p id="over-detail"></p>
+  <p id="over-best" class="key"></p>
+  <p>Press <span class="key">Space / A</span> to play again</p>
+</div></div>
+
+<div id="help" class="screen"><div>
+  <h1>CONTROLS</h1>
+  <p>Survive three trenches and destroy the Kraken-Mech. Shoot through ice and coral.</p>
+  <p>Ping to reveal mines, guns and repair pods. Touch pods to salvage.</p>
+  <table><tr><td class="key">WASD / Arrows / Left stick</td><td>Thrust against current</td></tr><tr><td class="key">Mouse / IJKL / Right stick</td><td>Aim • sticks and IJKL auto-fire</td></tr><tr><td class="key">Click / Space / RT</td><td>Fire torpedoes</td></tr><tr><td class="key">E / Right click / RB</td><td>Surface-cracker</td></tr><tr><td class="key">F / Shift / LT / X</td><td>Sonar pulse</td></tr><tr><td class="key">Esc / Start</td><td>Pause or resume</td></tr><tr><td class="key">M / Y</td><td>Toggle sound</td></tr><tr><td class="key">? / View</td><td>Controls • pause first</td></tr><tr><td class="key">Space / A</td><td>Dive or retry</td></tr>  </table>
+  <p class="dim">Press any key to close</p>
+</div></div>
+
+<script type="module">
+
+// =============================================================================
+// SETTINGS — change these.
+// NAME namespaces saved data. PALETTE is the desktop's theme, which Game Vibes hands the game
+// as it opens; the colours written here only stand in without one, so leave them and take
+// every colour in the game from PALETTE.
+// =============================================================================
+const NAME = 'sub-zero-sonar-strike';
+const PALETTE = themed({
+  mode: 'dark',
+  background: '#1a1b26', foreground: '#a9b1d6', accent: '#7aa2f7', muted: '#414868',
+  red: '#f7768e', green: '#9ece6a', yellow: '#e0af68', blue: '#7aa2f7', magenta: '#ad8ee6', cyan: '#449dab', orange: '#eb927b',
+});
+const BEST_IS = 'higher';                 // 'lower' for times and move counts: then only a won round can set it
+const formatScore = value => Math.floor(value).toLocaleString();
+const KEY_REPEAT = false;                 // true: a held move key repeats, for cursors on boards and cards
+
+// =============================================================================
+// THE FRAME, PART ONE: what the game builds on. Keep it; change only ACTIONS, the camera,
+// the lights and the fog. The game may use: renderer, scene, camera, sun, fitCamera, saved,
+// FIXED_SEED, random, isHeld, wasPressed, pointer, wasClicked, pick, pickPlane, sound, noise,
+// score, best, state, shake, $. Names starting with _ are the frame's alone.
+// =============================================================================
+
+// omarchy-games-vibes-launch opens the game as index.html#palette=<the current theme as JSON>, and
+// `omarchy agent look page --theme` does the same for another theme. #seed=1 replays the same round.
+function launchParam(name) {
+  return new URLSearchParams(location.hash.slice(1)).get(name);
+}
+
+function themed(fallback) {
+  let current = {};
+  try { current = JSON.parse(launchParam('palette') ?? '{}'); } catch {}
+  const palette = { ...fallback };
+  for (const key of Object.keys(fallback)) {
+    const value = current[key];
+    if (key === 'mode' ? value === 'light' || value === 'dark' : /^#[0-9a-f]{6}$/i.test(value ?? '')) palette[key] = value;
+  }
+  return palette;
+}
+
+for (const [key, value] of Object.entries(PALETTE)) document.documentElement.style.setProperty(`--${key}`, value);
+
+// Saved data. Storage can fail or hold junk; the game must still run.
+const saved = {
+  get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(`omarchy-game:${NAME}:${key}`)); return v ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(`omarchy-game:${NAME}:${key}`, JSON.stringify(value)); } catch {} },
+  remove(key) { try { localStorage.removeItem(`omarchy-game:${NAME}:${key}`); } catch {} },
+};
+
+// Seeded randomness, so #seed=1 plays the same round on every run.
+const FIXED_SEED = launchParam('seed') !== null;
+let _seed = Number(launchParam('seed') ?? Date.now()) >>> 0;
+function random() {
+  _seed = (_seed + 0x6d2b79f5) >>> 0;
+  let t = Math.imul(_seed ^ (_seed >>> 15), _seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+// Without WebGL nothing can draw, so say so in the window rather than show a title screen that never starts.
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (error) {
+  for (const screen of document.querySelectorAll('.screen, #hud')) screen.remove();
+  document.body.insertAdjacentHTML('beforeend', '<div class="screen show"><div><h1>NO 3D</h1><p>This game needs WebGL, and the browser could not start it on this computer.</p><p class="dim"></p></div></div>');
+  document.querySelector('.screen .dim').textContent = error.message;
+  throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PALETTE.background);
+scene.fog = new THREE.Fog(PALETTE.background, 30, 70);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
+
+// Lit this way, a MeshStandardMaterial shows close to its PALETTE colour in dark and light themes alike.
+const _light = PALETTE.mode === 'light';
+scene.add(new THREE.HemisphereLight('#ffffff', PALETTE.background, _light ? 0.7 : 0.9));
+const sun = new THREE.DirectionalLight('#ffffff', _light ? 1.2 : 1.5);
+sun.position.set(6, 15, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 50 });
+scene.add(sun);
+
+// Aim the camera down at a width × depth area around target, tilted from the horizontal, and back it
+// off until all four corners of the area are inside the window with a margin. Call it from resized().
+function fitCamera(width, depth, { tilt = 0.9, target = [0, 0, 0], margin = 0.9 } = {}) {
+  const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => new THREE.Vector3(target[0] + x * width / 2, target[1], target[2] + z * depth / 2));
+  const place = distance => {
+    camera.position.set(target[0], target[1] + distance * Math.sin(tilt), target[2] + distance * Math.cos(tilt));
+    camera.lookAt(...target);
+    camera.updateMatrixWorld();
+  };
+  const fits = () => corners.every(corner => {
+    if (corner.clone().applyMatrix4(camera.matrixWorldInverse).z >= 0) return false;   // behind the camera
+    const p = corner.clone().project(camera);
+    return Math.abs(p.x) <= margin && Math.abs(p.y) <= margin;
+  });
+  let near = 0.5, far = 1000;
+  for (let i = 0; i < 40; i++) {
+    const distance = (near + far) / 2;
+    place(distance);
+    if (fits()) far = distance; else near = distance;
+  }
+  place(far);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (typeof resized === 'function') resized();
+});
+
+// Keys. isHeld() is what is down now. wasPressed() is what went down since it was last asked: once per
+// frame for the screens, and once per simulation step inside update(), so a press is never lost or doubled.
+const ACTIONS = {
+  left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
+  ping:['KeyF','ShiftLeft','ShiftRight'], crack:['KeyE'], action: ['Space', 'Enter'], pause: ['Escape', 'KeyP'], leave: ['KeyQ'], mute: ['KeyM'], help: ['Slash'],
+};
+const _held = new Set(), _pressed = new Set(), _stepPressed = new Set();
+let _inStep = false;
+const isHeld = action => ACTIONS[action].some(code => _held.has(code));
+const wasPressed = action => ACTIONS[action].some(code => (_inStep ? _stepPressed : _pressed).has(code));
+addEventListener('keydown', event => {
+  if (Object.values(ACTIONS).flat().includes(event.code)) event.preventDefault();
+  const moving = ['left', 'right', 'up', 'down'].some(action => ACTIONS[action].includes(event.code));
+  if (!event.repeat || (KEY_REPEAT && moving)) { _pressed.add(event.code); _stepPressed.add(event.code); }
+  _held.add(event.code);
+  _unlockSound();
+});
+addEventListener('keyup', event => _held.delete(event.code));
+addEventListener('blur', () => _held.clear());
+
+// The mouse, for games that want it. pointer.x/y run -1..1 across the window; wasClicked(button) works
+// like wasPressed (0 left, 1 middle, 2 right); pick(objects) is the nearest hit under the pointer, or null.
+const pointer = new THREE.Vector2(), _clicks = new Set(), _stepClicks = new Set(), _raycaster = new THREE.Raycaster();
+const wasClicked = (button = 0) => (_inStep ? _stepClicks : _clicks).has(button);
+renderer.domElement.addEventListener('pointermove', event => pointer.set(event.clientX / innerWidth * 2 - 1, -(event.clientY / innerHeight) * 2 + 1));
+renderer.domElement.addEventListener('pointerdown', event => { _clicks.add(event.button); _stepClicks.add(event.button); _unlockSound(); });
+renderer.domElement.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('mousedown', event => { if (event.target.closest('button')) event.preventDefault(); });  // a clicked button must not keep focus for Space
+function pick(objects) {
+  _raycaster.setFromCamera(pointer, camera);
+  return _raycaster.intersectObjects(objects, true)[0] ?? null;
+}
+function pickPlane(y = 0) {
+  _raycaster.setFromCamera(pointer, camera);
+  return _raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -y), new THREE.Vector3());
+}
+
+// Sound, synthesized so the game stays one file. Browsers allow it only after a key press or click.
+let _audio = null, _muted = saved.get('muted', false);
+function _unlockSound() {
+  try { _audio ??= new AudioContext(); _audio.resume(); } catch {}
+}
+function sound(freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volume = 0.15) {
+  if (_muted || _audio?.state !== 'running') return;
+  const t = _audio.currentTime, osc = _audio.createOscillator(), gain = _audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(1, slideTo), t + seconds);
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  osc.connect(gain).connect(_audio.destination);
+  osc.start(t);
+  osc.stop(t + seconds);
+}
+// Noise for knocks, thuds, explosions and mechanical clicks: lower `tone` sounds duller.
+function noise(seconds = 0.15, volume = 0.2, tone = 2000) {
+  if (_muted || _audio?.state !== 'running') return;
+  const t = _audio.currentTime, buffer = _audio.createBuffer(1, Math.ceil(_audio.sampleRate * seconds), _audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const source = _audio.createBufferSource(), filter = _audio.createBiquadFilter(), gain = _audio.createGain();
+  source.buffer = buffer;
+  filter.type = 'lowpass';
+  filter.frequency.value = tone;
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  source.connect(filter).connect(gain).connect(_audio.destination);
+  source.start(t);
+}
+
+const $ = id => document.getElementById(id);
+let state = 'title', score = 0, best = saved.get('best', null), shake = 0;
+let _helpFrom = 'title';
+
+// =============================================================================
+// THE GAME — replace this whole section with your game, keeping its shape:
+//   build()            once, at load: meshes, materials, lights, anything reused
+//   reset()            before every round: put everything back to the start
+//   update(dt)         every fixed step while playing: input, movement, rules
+//   draw(dt, alpha)    optional, every frame in every state: animation and effects that change no rules
+//   resized()          optional, at load and when the window changes: fit the camera
+//   screenInput(code)  optional, keys on the title and end screens; return true to keep a key from starting
+//   score              what the HUD shows; set it as the game goes
+//   random()           use instead of Math.random(), so #seed=1 plays the same round every time
+//   endRound(won, { title, detail })   call when the round is lost (false) or won (true)
+// =============================================================================
+// A nearest-filtered, orthographic pixel-art layer.
+const canvas=document.createElement('canvas'), c=canvas.getContext('2d'), tex=new THREE.CanvasTexture(canvas)
+const {sin,cos,PI,hypot,abs,floor,max,min}=Math, clamp=THREE.MathUtils.clamp
+let W,H=360,time=0,clock=0,cam=0,p,objects=[],shots=[],effects=[],pulse,cd,rocket,fire,sector,msg,until,cargo,sky
+const mix=(a,b,k)=>new THREE.Color(a).lerp(new THREE.Color(b),k).getStyle()
+const P=PALETTE, black='black', white='white', ink=mix(P.blue,black,.993),deep=mix(P.blue,black,.967),sea=mix(P.cyan,black,.58),aqua=mix(P.cyan,white,.39),ice=mix(P.cyan,white,.91),gold=mix(P.yellow,white,.16),rust=mix(P.orange,black,.64),pink=mix(P.red,white,.12),violet=P.magenta
+for(const [k,v] of Object.entries({ink,aqua,ice,gold,rust}))document.documentElement.style.setProperty('--'+k,v)
+const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function poly(col,...v){c.fillStyle=col;c.beginPath();for(let i=0;i<v.length;i+=2)c.lineTo(v[i],v[i+1]);c.closePath();c.fill()}
+function line(x,y,X,Y,col,w=1){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+function oval(x,y,r,s,col){c.beginPath();c.ellipse(x,y,r,s,0,0,PI*2);c.fillStyle=col;c.fill()}
+function ring(x,y,r,col,w=1){c.beginPath();c.arc(x,y,r,0,PI*2);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function glow(x,y,r,col,a=.5){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');c.save();c.globalAlpha*=a;c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore()}
+function hash(n){let a=sin(n*154.35+41)*7543;return a-floor(a)}
+function logo(){
+ const ctx=$('logo').getContext('2d'),font={S:'7fffc0c07ffe0303fffe',U:'8181818181818181817e',B:'fe818181fe81818181fe',Z:'ff0102040810204080ff',E:'ff808080fc80808080ff',R:'fe818181fe8884828181',O:'7e81818181818181817e',N:'81c1e1a1918985838181',A:'3c66818181ff81818181',T:'ff181818181818181818',I:'ff1818181818181818ff',K:'81828488f0f088848281','-':'000000007e7e00000000'}
+ function word(str,y,h,step,hi,lo){
+ for(let [dy,color] of [[4,ink],[2,lo],[0,hi]])for(let i=0;i<str.length;i++){
+ let f=font[str[i]];if(!f)continue
+ for(let j=0;j<h;j++){
+ let row=parseInt(f.slice(floor(j*10/h)*2,floor(j*10/h)*2+2),16)
+ ctx.fillStyle=dy?color:j<h*.54?hi:mix(hi,lo,.22)
+ for(let k=0;k<8;k++)if(row&(128>>k))ctx.fillRect(floor(i*step+(h-j)*.16+k*step*.095),y+j+dy,Math.ceil(step*.18),1)
+ }}}
+ word('SUB-ZERO',0,39,27.6,ice,sea);word('SONAR STRIKE',48,21,18.5,gold,rust)
+}
+let mouse=false,buttons=0,pad,prev=[],stick=[0,0],aim=[0,0]
+function gamepad(){
+ let all=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)
+ let g=all.find(t=>t.buttons.some(b=>b.pressed)||t.axes.some(v=>abs(v)>.25))||all.find(t=>t.index===pad?.index)||all[0]
+ if(!g&&pad&&state==='playing')show('paused')
+ pad=g
+ const axis=i=>abs(g?.axes[i]||0)>.18?g.axes[i]:0
+ const b=g?g.buttons.map(v=>v.pressed||v.value>.35):[]
+ stick=[axis(0)+ (+!!b[15])- (+!!b[14]),axis(1)+ (+!!b[13])- (+!!b[12])]
+ aim=[axis(2),axis(3)]
+ for(let [i,key] of [[9,'KeyP'],[8,'Slash'],[3,'KeyM'],[1,state==='paused'?'KeyQ':'Escape'],[0,state==='paused'?'KeyP':'Space'],[2,'KeyF'],[6,'KeyF'],[5,'KeyE'],[4,'KeyE'],[7,'Space']]){
+ if(b[i]&&!prev[i]){_unlockSound();_pressed.add(key);_stepPressed.add(key)}
+ }
+ prev=b
+}
+function build(){
+ logo()
+ tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;tex.colorSpace=THREE.SRGBColorSpace
+ scene.background=tex
+ $('dive').onclick=()=>{_unlockSound();if(state==='title')startRound()}
+ for(let ev of ['pointerdown','pointermove','pointerup'])renderer.domElement.addEventListener(ev,e=>{mouse=true;buttons=e.buttons;pointer.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)})
+ addEventListener('blur',()=>{buttons=0;if(state==='playing')show('paused')})
+}
+function resized(){
+ H=max(360,Math.round(480*innerHeight/innerWidth));W=Math.round(H*innerWidth/innerHeight)
+ canvas.width=W;canvas.height=H;c.imageSmoothingEnabled=false
+ sky=c.createLinearGradient(0,0,0,H);[deep,sea,mix(P.cyan,black,.8),deep,ink].forEach((v,i)=>sky.addColorStop(i/4,v))
+}
+// Water carries the short attack farther than the harmonics.
+function resonance(hz,end,length,gain,delay=0,wobble=0){
+ if(_muted||_audio?.state!=='running')return
+ const t=_audio.currentTime+delay,osc=_audio.createOscillator(),amp=_audio.createGain()
+ osc.frequency.setValueAtTime(hz,t)
+ osc.frequency.exponentialRampToValueAtTime(end,t+length)
+ if(wobble){
+  const lfo=_audio.createOscillator(),depth=_audio.createGain()
+  lfo.frequency.value=5.3;depth.gain.value=wobble
+  lfo.connect(depth).connect(osc.frequency);lfo.start(t);lfo.stop(t+length)
+ }
+ amp.gain.setValueAtTime(.00001,t)
+ amp.gain.linearRampToValueAtTime(gain,t+min(.02,length*.06))
+ amp.gain.exponentialRampToValueAtTime(.00001,t+length)
+ osc.connect(amp).connect(_audio.destination);osc.start(t);osc.stop(t+length)
+}
+function pingSound(){
+ for(let i=0;i<4;i++){
+  const gain=.2*.44**i
+  resonance(1050,984,1.62,gain,i*.32)
+  resonance(1054,988,1.2,gain*.45,i*.32)
+  resonance(2098,1990,.42,gain*.26,i*.32)
+ }
+}
+function thud(){
+ noise(.19,.21,430);resonance(132,38,.35,.22);resonance(71,48,.42,.1,.035)
+}
+function creak(){
+ resonance(193,108,1.2,.063,0,6);resonance(386,240,.85,.028,.1,13)
+ resonance(144,178,.74,.067,.35,4);noise(.65,.08,320)
+}
+function boom(){
+ noise(.95,.48,375);resonance(115,26,1.32,.33);resonance(56,31,1.8,.2,.08)
+ resonance(146,47,.83,.13,.29);resonance(89,34,.9,.07,.56)
+}
+let bubbles=[],charges=[],strain=0
+const barrier=o=>o.t==='ice'||o.t==='coral'
+function drift(dt,dx,dy,level,speed){
+ const flow=sin(p.x*.009+time*.85)*(12+6*level)
+ // Fill and vent asymmetrically. Releasing thrust returns to neutral trim.
+ const pressure=max(0,p.y-222)/80
+ p.ballast+=(dy-p.ballast)*(1-Math.exp(-dt*(dy===0?7:dy<0?6:5)))
+ const buoyancy=clamp((p.trim-p.y)*1.1,-24,24)-pressure*12
+ if(dy!==0)p.trim=p.y
+ p.vx+=(dx*156+flow-p.vx)*dt*6.8
+ p.vy+=(dy*78+p.ballast*72+flow*.42+buoyancy-p.vy)*dt*5.7
+ p.x=clamp(p.x+(speed+p.vx)*dt,cam+22,cam+W-24);p.y+=p.vy*dt
+ strain-=dt
+ if(strain<=0&&(pressure>.44||abs(p.ballast)>.9)){
+  creak();strain=5.5-2*pressure
+ }
+}
+function obstruction(o){
+ const dx=p.x-o.x,dy=p.y-o.y
+ if(abs(dx)>=28||abs(dy)>=27)return
+ if(28-abs(dx)<27-abs(dy)){
+  p.x=o.x+(dx<0?-28:28);p.vx=0
+  if(p.x<cam+22){p.x=cam+22;hurt(10,'COMPRESSION');hit(o,5)}
+ }else{
+  p.y=o.y+(dy<0?-27:27);p.vy=0;p.trim=p.y;p.ballast=0
+ }
+}
+function krakenAttack(o,dt){
+ o.drop-=dt
+ if(o.drop<=0){
+  charges.push({x:p.x+clamp(p.vx*.45,-45,45),y:p.y,delay:1.8})
+  resonance(315,180,.5,.12);resonance(315,180,.5,.11,.45)
+  o.drop=o.hp>32?5.6:3.7
+ }
+}
+function updateWake(dt){
+ for(let b of bubbles){b.life-=dt;b.y-=b.r*dt*18;b.x+=dt*sin(b.life*18+b.r)*9}
+ bubbles=bubbles.filter(b=>b.life>0)
+ for(let q of charges){
+  q.delay-=dt
+  if(q.delay<=0&&!q.spent){
+   q.spent=true;boom();shake=.35;burst(q.x,q.y,gold,34)
+   if(hypot(p.x-q.x,p.y-q.y)<51)hurt(22,'DEPTH CHARGE')
+  }
+ }
+ charges=charges.filter(q=>q.delay>-.48)
+}
+
+const finish=4150
+function reset(){
+ time=cam=score=cd=rocket=fire=cargo=sector=0;mouse=false;pulse=null
+ p={x:105,y:180,vx:0,vy:0,a:0,hp:100,inv:0}
+ objects=[];shots=[];effects=[];charges=[];bubbles=[];strain=1;p.ballast=0;p.trim=p.y
+ function put(t,x,y,hp=1){objects.push({t,x,y,hp,base:y,reveal:0,timer:1.6+random(),a:0,hit:0})}
+ for(let i=0;i<16;i++){
+ let x=455+i*245,dir=i%2, y=dir?105:238
+ put('mine',x,y);if(i>2)put('mine',x+26,y+(dir?49:-49))
+ if(i%2===0)put('pod',x+92,282)
+ if(i%3!==0||i>8)put('gun',x+140,dir?wall(x+140,1)-9:wall(x+140,0)+9,3)
+ if(i>0)put('ray',x+54,dir?224:122,2)
+ if(i>9)put('ray',x+150,185,2)
+ }
+ // Separate breakable plates let a single breach fit the bathysphere.
+ for(let i=0;i<7;i++){
+  const x=875+490*i,top=i%2===0
+  for(let j=0;j<4+(i>3?1:0);j++)put(top?'ice':'coral',x,top?65+j*32:295-j*32,top?3:4)
+ }
+ put('boss',finish+390,180,65)
+ objects.at(-1).drop=3
+ say('PING TO REVEAL CONTACTS   /   F or LT',5)
+}
+function say(s,n=2){msg=s;until=time+n}
+function wall(x,b){let k=x+(b?271:0);return (b?360:0)+(b?-1:1)*(39+12*sin(k*.013)+6*sin(k*.045)+hash(floor(k/11))*6+max(0,sin(k*.028))*max(0,min(23,x*.01)))}
+function burst(x,y,col,n=14){for(let i=0;i<n;i++){let a=random()*PI*2,v=20+random()*94;effects.push({x,y,vx:v*cos(a),vy:v*sin(a),life:.25+random()*.45,col})}}
+function hurt(n,cause){
+ if(p.inv>0)return
+ p.hp-=n;p.inv=1.25;shake=.5;noise(.32,.32,500);burst(p.x,p.y,pink);say(cause+'  −'+n,1)
+ pad?.vibrationActuator?.playEffect?.('dual-rumble',{duration:180,strongMagnitude:.7,weakMagnitude:.4}).catch(()=>{})
+ if(p.hp<=0){p.hp=0;endRound(false,{title:'HULL BREACH',detail:cause+'  /  '+cargo+' pods  /  '+formatScore(score)+' pts'})}
+}
+function shot(o,a,v,t){shots.push({x:o.x,y:o.y,vx:cos(a)*v,vy:sin(a)*v,t,a,life:4})}
+function hit(o,n){
+ o.hp-=n;o.hit=.13;burst(o.x,o.y,gold,5);sound(130,.08,'triangle',55)
+ if(o.hp>0)return
+ if(barrier(o)){
+  burst(o.x,o.y,o.t==='ice'?aqua:violet,28);noise(.36,.16,1850)
+  resonance(o.t==='ice'?1200:480,160,.43,.07);score+=60;shake=.12;return
+ }
+ score+=o.t==='boss'?3000:o.t==='mine'?80:200;noise(.35,.25,800);burst(o.x,o.y,pink,28);shake=.16
+ if(o.t==='boss'){boom();sound(440,1,'triangle',1320);endRound(true,{title:'TRENCH CLEARED',detail:'Kraken-Mech destroyed  /  '+cargo+' pods recovered  /  '+formatScore(score)+' pts'})}
+}
+function update(dt){
+ time+=dt;fire-=dt;cd-=dt;rocket-=dt;p.inv-=dt
+ let level=min(3,1+floor(cam/1400))
+ if(level!==sector){sector=level;if(level>1)say(level===3?'03   /   BLACK RIFT':'02   /   CRUSH ZONE')}
+ let speed=cam<finish?min(32+cam*.005,(finish-cam)/dt):0
+ cam+=speed*dt;score+=speed*dt*.15
+ let dx=stick[0]+isHeld('right')-isHeld('left'),dy=stick[1]+isHeld('down')-isHeld('up'),len=max(1,hypot(dx,dy))
+ drift(dt,dx/len,dy/len,level,speed)
+ updateWake(dt)
+ let low=wall(p.x,0)+11,high=wall(p.x,1)-11
+ if(p.y<low||p.y>high){p.y=clamp(p.y,low,high);p.vy*=-.45;p.trim=p.y;p.ballast=0;hurt(8,'REEF IMPACT')}
+ if(state!=='playing')return
+ let ax=aim[0]+_held.has('KeyL')-_held.has('KeyJ'),ay=aim[1]+_held.has('KeyK')-_held.has('KeyI'),auto=hypot(ax,ay)>.22
+ if(auto){mouse=false;p.a=Math.atan2(ay,ax)}
+ else if(mouse)p.a=Math.atan2((1-pointer.y)*H/2-(H-360)/2-p.y,(pointer.x+1)*W/2+cam-p.x)
+ if((isHeld('action')||wasPressed('action')||auto||buttons&1||wasClicked()||prev[7]||prev[0])&&fire<=0){
+ shot(p,p.a,322,'torp');fire=.165;thud()
+ }
+ if((isHeld('crack')||wasPressed('crack')||buttons&2||wasClicked(2)||prev[5]||prev[4])&&rocket<=0){shot(p,-PI/2,240,'rocket');rocket=1.15;noise(.24,.16);sound(120,.35,'sawtooth',600,.04)}
+ if((wasPressed('ping')||isHeld('ping')||prev[6]||prev[2])&&cd<=0){pulse={x:p.x,y:p.y,r:0};cd=3;pingSound();until=0}
+ if(pulse){pulse.r+=dt*385;if(pulse.r>max(535,W))pulse=null}
+ for(let o of objects){
+ if(o.t==='boss'){
+  if(cam<finish-100)continue
+  o.x=cam+W-98+sin(time*.81)*23;o.y=180+sin(time*1.24)*65
+  krakenAttack(o,dt)
+ }else if(o.x<cam-45||o.x>cam+W+65)continue
+ o.hit-=dt;o.reveal-=dt
+ let d=hypot(o.x-p.x,o.y-p.y),boss=o.t==='boss'
+ if(pulse&&abs(hypot(o.x-pulse.x,o.y-pulse.y)-pulse.r)<6&&o.reveal<7){o.reveal=8;sound(o.t==='pod'?1240:550,.15,'sine',990,.04)}
+ if(barrier(o)){obstruction(o);continue}
+ if(o.t==='pod'){
+ if(d<29&&o.reveal>0){o.hp=0;cargo++;score+=400;p.hp=min(100,p.hp+25);say('CARGO +400   /   HULL REPAIRED');burst(o.x,o.y,aqua);sound(520,.45,'triangle',1550)}
+ continue
+ }
+ if(o.t==='ray'){o.x-=22*dt;o.y=o.base+sin(time*2+o.base)*38}
+ if(d<(boss?52:23)){hurt(18,boss?'KRAKEN-MECH':'CONTACT');if(!boss)hit(o,5)}
+ if(state!=='playing')return
+ if(o.t==='mine'||o.hp<=0||(!boss&&d>395))continue
+ o.timer-=dt
+ if(o.timer>.83)o.a=Math.atan2(p.y-o.y,p.x-o.x)
+ if(o.timer<=0){
+ if(boss){for(let k=-2;k<=2;k++)shot(o,o.a+k*.27,118,'bolt')}
+ else shot(o,o.a,o.t==='gun'?265:104,'bolt')
+ o.timer=boss?(o.hp>32?2.25:1.7):3.8-level*.43;sound(640,.22,'sawtooth',80,.045)
+ }
+ }
+ for(let s of shots){
+ s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt
+ if(s.t!=='bolt'&&(!s.next||s.life<s.next)){
+  s.next=s.life-.022
+  const seed=hash(s.life*50+s.x)
+  bubbles.push({x:s.x-cos(s.a)*10,y:s.y-sin(s.a)*10+seed*4-2,r:.6+seed*1.45,life:.29+seed*.26})
+ }
+ if(s.t==='bolt'){if(objects.some(o=>barrier(o)&&o.hp>0&&abs(o.x-s.x)<14&&abs(o.y-s.y)<16)){s.life=0;continue}
+ if(hypot(s.x-p.x,s.y-p.y)<14){s.life=0;hurt(12,'LASER HIT')}continue}
+ let target=objects.find(o=>o.hp>0&&o.t!=='pod'&&(o.t!=='boss'||cam>=finish-100)&&(barrier(o)?abs(o.x-s.x)<16&&abs(o.y-s.y)<17:hypot(o.x-s.x,o.y-s.y)<(o.t==='boss'?43:15)))
+ if(target||s.y<=wall(s.x,0)||s.y>=wall(s.x,1)){
+ s.life=0
+ if(s.t==='rocket'){
+ burst(s.x,s.y,gold,38);boom();shake=.24
+ for(let o of objects)if(o.hp>0&&o.t!=='pod'&&(o.t!=='boss'||cam>=finish-100)&&hypot(o.x-s.x,o.y-s.y)<86)hit(o,5)
+ }else if(target)hit(target,1)
+ else burst(s.x,s.y,aqua,4)
+ }
+ }
+ objects=objects.filter(o=>o.hp>0);shots=shots.filter(s=>s.life>0&&s.x>cam-10&&s.x<cam+W+10&&s.y>0&&s.y<360)
+}
+const steel=mix(P.blue,black,.76),bright=mix(P.blue,white,.55),amber=P.yellow,red=P.orange,shade=mix(P.blue,black,.92),teal=mix(P.cyan,black,.84)
+function sub(x,y,size,a){
+ c.save();c.translate(Math.round(x),Math.round(y));c.scale(size,size)
+ if(cos(a)<0)c.scale(-1,1)
+ c.rotate(sin(a)*.13)
+ const box=(x,y,w,h,col)=>{rect(x-1,y-1,w+2,h+2,ink);rect(x,y,w,h,col)}
+ // spotlight and wake
+ let beam=c.createLinearGradient(23,0,110,0);beam.addColorStop(0,aqua);beam.addColorStop(1,'transparent')
+ c.globalAlpha=.32;poly(beam,23,8,110,-6,110,47,23,12);c.globalAlpha=1
+ for(let i=0;i<24;i++){
+ let q=(hash(i)+clock*.55)%1;c.globalAlpha=1-q
+ ring(-39-q*51,sin(i*36)*5-q*q*23,hash(i+3)*1.5+.3,aqua,.45)
+ }c.globalAlpha=1
+ box(-39,-2,20,5,steel)
+ box(-37,-10,3,21,shade);rect(-37,-10,2,20,bright)
+ for(let i of [-1,1])oval(-34,i*6,1.7,3+abs(sin(clock*12))*3,amber)
+ poly(ink,-32,-17,-21,-13,-13,11,-32,16);poly(amber,-31,-15,-24,-12,-20,9,-31,14)
+ box(-29,-8,15,17,steel);for(let i=-28;i<-18;i+=3)rect(i,-7,1,15,ink)
+ box(-11,-21,19,9,steel);box(-7,-25,4,6,bright);box(-7,-27,10,3,amber);rect(1,-27,2,3,ice)
+ box(-16,-24,1,11,steel);rect(-17,-26,3,2,pink);glow(-16,-25,6,pink)
+ box(-16,15,34,5,steel);box(-19,20,39,2,bright)
+ oval(0,0,26,19,ink);oval(0,-.4,24.6,17.3,rust);oval(-.5,-3,24,14,amber);oval(-1,-7,21,9,gold)
+ poly(ice,-18,-11,-12,-15,5,-15,-8,-13,-14,-10)
+ for(let x of [-17,-12]){rect(x,-12,2,25,rust);rect(x+1,-10,1,20,steel)}
+ box(-22,-5,14,11,shade);for(let i=-3;i<5;i+=3){rect(-20,i,10,1,bright);rect(-20,i+1,10,1,ink)}
+ box(-7,10,11,4,steel);rect(-6,11,7,1,aqua)
+ for(let i=0;i<3;i++)rect(-5+i*3,-10,2,2,ink)
+ oval(11,0,15,15,ink);oval(11,-.4,13.6,13.6,bright);oval(11,1,13,13,steel)
+ for(let i=0;i<10;i++)oval(11+cos(i*.628)*11.6,sin(i*.628)*11.6,.8,.8,ice)
+ oval(11,0,10,10,ink);oval(11,0,8.6,8.6,P.cyan);oval(12,-1,7.7,7.7,aqua);oval(10,1,6,6,sea)
+ poly(ice,6,-4,10,-7,15,-6,7,2);poly(aqua,10,5,17,-3,17,0,14,5)
+ glow(12,0,15,aqua,.31)
+ box(19,8,6,5,steel);rect(24,8,2,5,ice);glow(26,10,12,aqua,.85)
+ box(-26,8,15,4,rust);rect(-25,8,12,2,gold)
+ c.restore()
+}
+function coral(x,y,s,col,seed){
+ function twig(x,y,a,l,n){
+ let X=x+sin(a)*l,Y=y-cos(a)*l
+ line(x,y,X,Y,n===3?teal:col,n*.8)
+ if(n>1){twig(X,Y,a+.47,l*.74,n-1);twig(X,Y,a-.61,l*.88,n-1)}
+ else{rect(X-1,Y-1,2,2,ice);glow(X,Y,6,col,.65)}
+ }
+ for(let i=-1;i<=1;i++)twig(x,y,i*.66,s*(.55+hash(i+seed)),3)
+}
+function cave(title){
+ rect(0,-H,W,H*3,sky)
+ // Distant basalt stacks
+ for(let j=0;j<3;j++){
+ for(let i=-1;i<W/37+3;i++){
+ let k=i+floor(cam*(j+1)*.09/37),x=i*37-cam*(j+1)*.09%37,y=114+hash(k+23*j)*130+j*31
+ let col=[teal,deep,shade][j]
+ c.globalAlpha=.39+j*.17
+ poly(col,x-28,370,x-15,y+25,x,y,x+11,y+6,x+16,y+44,x+24,y+52,x+43,370)
+ }}c.globalAlpha=1
+ for(let i=0;i<18;i++){
+ let x=hash(i+2)*W+sin(clock*.22+i)*11
+ c.globalAlpha=.025+hash(i)*.055;poly(aqua,x,-15,x+hash(i+13)*49,-15,x-107,320,x-181,320)
+ }c.globalAlpha=1
+ glow(W*.68,62,171,P.cyan,.52)
+ for(let i=0;i<29;i++){
+ let x=(hash(i)*W+clock*8)%W,y=90+hash(i+15)*165,r=1+hash(i+19)*3
+ oval(x,y,r,r*.4,teal);poly(teal,x-r*.7,y,x-r*1.6,y-r*.6,x-r*1.6,y+r*.6)
+ }
+ if(title){
+ let x=W*.753,y=174
+ for(let i=0;i<4;i++){c.globalAlpha=.45-i*.08;ring(x,y,86+i*25+clock*5%25,aqua,.65)}
+ for(let i=0;i<72;i++){let a=i*PI/36;line(x+cos(a)*112,y+sin(a)*112,x+cos(a)*(i%3?115:120),y+sin(a)*(i%3?115:120),aqua)}
+ c.globalAlpha=1
+ }
+ for(let b of [0,1]){
+ c.save();if(b){c.translate(0,360);c.scale(1,-1)}
+ for(let j=0;j<2;j++){
+ let scroll=cam*(j?1:.59)
+ for(let i=-3;i<W/11+4;i++){
+ let k=i+floor(scroll/11),x=i*11-scroll%11,h=hash(k+b*22),u=hash(k+36+b)
+ let y=title?(b?58:37)+18*sin(k*.24+b*3)+h*14-25*sin(PI*x/W):abs(wall(k*11+.1,b)-360*b)
+ if(!j)y+=12+u*22
+ let col=j?ink:teal
+ rect(x,-H,12,H+floor(y)-4,col)
+ poly(col,x-5,y-15,x+13,y-20,x+9,y+u*10,x+3,y+2)
+ poly(j?shade:sea,x-1,y-17,x+3,y+2,x+9,y+u*10,x+5,y-12)
+ if(h>.55)line(x+3,y+1,x+9,y+u*10,j?sea:P.cyan)
+ if(!b&&h>.72){for(let l=0;l<3;l++){let Y=y+u*39+l*4;line(x+l*3,y-6,x+l*3,Y,teal);rect(x+l*3,Y,1,3,aqua);glow(x+l*3,Y,5,aqua)}}
+ if(j&&b&&h>.69){c.save();c.translate(x,y-2);c.scale(1,-1);coral(0,0,6+u*10,u>.48?violet:aqua,k);c.restore()}
+ }
+ }c.restore()
+ }
+ for(let i=0;i<195;i++){
+ let x=((hash(i+76)*W+clock*(4+hash(i)*8)-cam*.54)%W+W)%W,y=360-(hash(3*i)*360+clock*6)%360
+ c.globalAlpha=.25+hash(i)*.6;rect(x,y,i%9?1:2,1,aqua)
+ if(i%9===0)glow(x,y,5,aqua)
+ }c.globalAlpha=1
+}
+const scan=mix(P.cyan,mix(P.green,white,.4),.28),foam=mix(scan,white,.64)
+function waterLight(){
+ // Retain near-field detail even while sonar is recharging.
+ const x=p.x-cam,y=p.y
+ const dark=c.createRadialGradient(x,y,36,x,y,425)
+ dark.addColorStop(0,'transparent');dark.addColorStop(.54,deep);dark.addColorStop(1,ink)
+ c.globalAlpha=.45+sector*.075;rect(0,-H,W,H*3,dark);c.globalAlpha=1
+ if(!pulse)return
+ const r=pulse.r,X=pulse.x-cam,Y=pulse.y,fade=min(1,(max(535,W)-r)/130)
+ c.save();c.globalCompositeOperation='lighter'
+ for(const [offset,width,alpha] of [[0,34,.09],[0,12,.14],[0,3,.44],[0,1,.92],[13,1,.5],[40,2,.27],[78,1,.13]]){
+  if(r<=offset)continue
+  c.globalAlpha=fade*alpha;ring(X,Y,r-offset,width===1?foam:scan,width)
+ }
+ c.restore()
+}
+function drawWake(){
+ for(let b of bubbles){
+  c.globalAlpha=min(.75,b.life*2);ring(b.x-cam,b.y,b.r,foam,.65)
+  if(b.r>1.5)rect(b.x-cam-1,b.y-1,1,1,ice)
+ }
+ c.globalAlpha=1
+ for(let q of charges){
+  let x=q.x-cam,y=q.y
+  if(q.spent){
+   c.globalAlpha=max(0,1+q.delay/.48);glow(x,y,75,gold);ring(x,y,5-q.delay*145,ice,3);c.globalAlpha=1
+  }else{
+   c.globalAlpha=.64+.3*sin(time*16);ring(x,y,51,pink,2);ring(x,y,51*q.delay/1.8,gold)
+   c.globalAlpha=1;line(x-9,y,x+9,y,pink);line(x,y-9,x,y+9,pink)
+   const Y=y-min(1,q.delay)*130
+   oval(x,Y,7,9,ink);rect(x-5,Y-5,10,10,steel);rect(x-5,Y-2,10,4,pink);glow(x,Y,14,pink)
+  }
+ }
+}
+function plate(o){
+ const frozen=o.t==='ice',lit=o.hit>0?ice:frozen?aqua:violet
+ rect(-13,-16,26,32,ink)
+ if(frozen){
+  poly(steel,-14,-15,10,-16,15,-8,11,15,-9,16,-15,7)
+  poly(lit,-14,-15,10,-16,0,-6,-13,9)
+  poly(foam,-14,-15,-8,-15,-13,9)
+  poly(sea,1,-5,12,-13,10,14,-8,15)
+  line(0,-5,10,14,bright);line(-9,14,10,14,aqua)
+ }else{
+  for(let i=-1;i<=1;i++){
+   let x=i*8
+   line(x+3,16,x-3,-16,lit,6);line(x+3,16,x-4,-15,shade,3)
+   line(x,5,x+8,-5,lit,3);oval(x+8,-5,2,2,pink);glow(x+8,-5,7,pink)
+  }
+ }
+ for(let i=0;i<(frozen?3:4)-o.hp;i++){
+  line(-13,-9+i*9,1,-4+i*8,ink,2);line(1,-4+i*8,9,-13+i*9,ink,2)
+ }
+}
+function kraken(o){
+ const hot=o.hp<=32,light=o.hit>0?ice:hot?gold:pink
+ // Eight articulated limbs, with lit joints and hooked pincers.
+ for(let side of [-1,1])for(let i=0;i<4;i++){
+  let x=-18+i*13,y=side*17
+  for(let j=1;j<=7;j++){
+   const angle=.9+i*.55+j*.18+sin(time*2.8+i+j*.54)*.63
+   let X=x+cos(angle)*11,Y=y+side*sin(angle)*11
+   line(x,y,X,Y,ink,11-j*.65);line(x,y,X,Y,steel,8-j*.56)
+   line(x,y-2,X,Y-2,violet,1.6)
+   oval(X,Y,5-j*.32,5-j*.32,ink);oval(X,Y,3-j*.19,3-j*.19,j%2?light:bright)
+   x=X;y=Y
+  }
+  poly(light,x-2,y-3,x-12,y+side*8,x+3,y+2)
+ }
+ oval(4,0,46,41,ink);oval(5,0,42,37,steel)
+ for(let side of [-1,1]){
+  c.save();c.scale(1,side)
+  poly(shade,-40,4,-32,27,-8,43,22,37,42,20,48,6,26,15,-7,11)
+  poly(violet,-39,5,-32,25,-9,39,24,32,7,29,-23,19)
+  poly(bright,-38,6,-30,23,-10,37,-20,21)
+  for(let i=0;i<4;i++)line(11+i*6,24-i*2,19+i*6,16-i*2,light,3)
+  c.restore()
+ }
+ oval(-7,0,29,29,ink);ring(-7,0,26,bright,2)
+ for(let i=0;i<12;i++){
+  const a=i*PI/6+time*.6
+  oval(-7+cos(a)*22,sin(a)*22,2,2,light)
+ }
+ glow(-7,0,39,light,.7);oval(-7,0,17,15,light);oval(-9,0,5,14,ink);oval(-12,-6,3,3,ice)
+}
+
+function contact(o){
+ let {x,y,t,a}=o;x-=cam
+ if(x<-60||x>W+60||t==='boss'&&cam<finish-100)return
+ let seen=barrier(o)||o.reveal>0||t==='ray'||t==='boss',d=hypot(x+cam-p.x,y-p.y)
+ c.save();c.translate(x,y)
+ if(o.reveal>6.4){
+  const intensity=(o.reveal-6.4)/1.6
+  glow(0,0,44,scan,intensity*.78)
+  c.shadowColor=scan;c.shadowBlur=8*intensity
+ }
+ if(barrier(o)){plate(o);c.restore();return}
+ if(!seen){
+ c.globalAlpha=max(.13,1-d/160,o.timer<.83&&t==='gun'?.83:0)
+ if(t==='mine'&&d<115){c.globalAlpha=.8;ring(0,0,16+2*sin(time*7),pink)}
+ }
+ let col=o.hit>0?ice:t==='pod'?aqua:pink
+ glow(0,0,24,col,.42)
+ if(t==='mine'){
+ c.rotate(time*.45)
+ for(let i=0;i<8;i++){c.rotate(PI/4);rect(-1,-13,3,6,col)}
+ oval(0,0,10,10,ink);ring(0,0,8,steel,3);oval(0,0,4,4,col);rect(-1,-2,2,4,ice)
+ }else if(t==='pod'){
+ rect(-12,-10,24,20,ink);rect(-10,-8,20,16,steel);for(let i of [-9,7])rect(i,-9,2,18,gold)
+ rect(-5,-1,10,3,col);rect(-1,-5,3,10,col);if(seen)ring(0,0,18+sin(time*5),aqua)
+ }else{
+ if(o.timer<.83){c.globalAlpha=.48+.3*sin(time*35);line(0,0,cos(a)*510,sin(a)*510,pink);c.globalAlpha=1}
+ if(t==='gun'){rect(-13,-10,26,20,steel);c.rotate(a);rect(0,-4,19,8,ink);rect(3,-2,16,4,col)}
+ else{
+ if(t==='boss'){kraken(o);c.restore();return}
+ poly(ink,-17,0,5,-15,2,-6,14,-4,10,0,14,4,2,6,5,15)
+ poly(violet,-16,0,3,-10,-1,-4,10,0,-1,4,3,10)
+ }
+ oval(0,0,8,8,ink);ring(0,0,7,steel,2);oval(-1,0,4,4,col);glow(-2,0,8,col)
+ }c.restore()
+}
+function draw(dt){
+ gamepad()
+ if(state!=='paused'&&state!=='help')clock+=dt
+ let title=state==='title'||state==='help'&&_helpFrom==='title'
+ c.save();c.translate(0,(H-360)/2);cave(title)
+ $('hint').textContent=''
+ if(title){
+ let g=c.createLinearGradient(0,0,W*.69,0);g.addColorStop(0,ink);g.addColorStop(.57,deep);g.addColorStop(1,'transparent')
+ c.globalAlpha=.72;rect(0,-H,W,H*3,g);c.globalAlpha=1
+ sub(W*.756,170+sin(clock*1.3)*4,min(2.18,W/295),-.38)
+ $('strip').innerHTML=pad?'<b>A</b> DIVE　 <b>LS</b> MOVE　 <b>RS</b> FIRE　 <b>RB</b> CRACKER　 <b>LT</b> PING　 <b>VIEW</b> HELP':'<b>SPACE</b> DIVE　 <b>WASD</b> MOVE　 <b>MOUSE</b> FIRE　 <b>E</b> CRACKER　 <b>F</b> PING　 <b>?</b> HELP'
+ }else{
+ waterLight();for(let o of objects)contact(o)
+ drawWake()
+ for(let s of shots){
+ let x=s.x-cam,col=s.t==='bolt'?pink:s.t==='rocket'?gold:aqua
+ line(x,s.y,x-cos(s.a)*14,s.y-sin(s.a)*14,col,3);oval(x,s.y,2,2,ice);glow(x,s.y,11,col,.7)
+ }
+ let x=p.x-cam
+ if(p.inv>0&&sin(time*35)>0)c.globalAlpha=.45
+ sub(x,p.y,.62,p.a+p.ballast*.28);c.globalAlpha=1
+ let X=x+cos(p.a)*34,Y=p.y+sin(p.a)*34;ring(X,Y,4,gold);rect(X,Y,1,1,ice)
+ for(let f of effects){if(state!=='paused'&&state!=='help'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt}rect(f.x-cam,f.y,2,2,f.col);glow(f.x-cam,f.y,6,f.col)}
+ effects=effects.filter(f=>f.life>0)
+ $('hp').textContent=p.hp+'%'
+ $('zone').textContent='0'+sector+' / '+floor(2400+cam*.6+p.y*2)+' M'
+ $('sonar').textContent='PING '+(cd>0?cd.toFixed(1):'RDY')+(pad?'　 RB ':'　 E ')+(rocket>0?rocket.toFixed(1):'RDY')
+ let boss=objects.find(o=>o.t==='boss')
+ if(state==='playing')$('hint').textContent=cam>=finish-100&&boss?'KRAKEN-MECH  /  '+Math.ceil(boss.hp/65*100)+'%':time<until?msg:p.y>255?'HIGH PRESSURE':time<10?'SALVAGE GLOWING PODS TO REPAIR':''
+ }
+ c.restore();tex.needsUpdate=true
+}
+// =============================================================================
+// THE FRAME, PART TWO: screens, rounds and the loop. Keep it.
+// =============================================================================
+$('best').textContent = best === null ? '—' : formatScore(best);
+
+function show(next) {
+  state = next;
+  for (const id of ['title', 'paused', 'over', 'help']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
+}
+
+function startRound() {
+  reset();
+  _stepPressed.clear();               // the key that started the round is not its first move
+  _stepClicks.clear();
+  show('playing');
+  sound(440, 0.12, 'square', 880);
+}
+
+function endRound(won, { title, detail } = {}) {
+  if (state !== 'playing') return;
+  // A first round that scored nothing sets no best worth cheering.
+  const isBest = BEST_IS === 'lower' ? won && (best === null || score < best) : score > (best ?? 0);
+  if (isBest) { best = score; saved.set('best', best); $('best').textContent = formatScore(best); }
+  $('over-title').textContent = title ?? (won ? 'YOU WIN' : 'GAME OVER');
+  $('over-detail').textContent = detail ?? `Score ${formatScore(score)}`;
+  $('over-best').textContent = isBest ? 'New best!' : '';
+  show(won ? 'won' : 'over');
+}
+
+for (const line of document.querySelectorAll('.leave')) line.hidden = history.length <= 1;
+
+// The loop: keys → fixed-step simulation → draw → render. Game rules never run in draw.
+const STEP = 1 / 120, _clock = new THREE.Clock();
+let _accumulator = 0;
+
+function frame() {
+  const dt = Math.min(_clock.getDelta(), 0.1);       // a hidden window must not leap ahead
+
+  if (wasPressed('mute')) { _muted = !_muted; saved.set('muted', _muted); }
+  if (state === 'help') {
+    if (_pressed.size) show(_helpFrom);
+  } else if (wasPressed('help') && state !== 'playing') {
+    _helpFrom = state;
+    show('help');
+  } else if ((state === 'title' || state === 'over' || state === 'won') && wasPressed('pause') && history.length > 1) {
+    history.back();                                      // back to Game Vibes, which opened the game
+  } else if (state === 'title' || state === 'over' || state === 'won') {
+    const kept = typeof screenInput === 'function' && [..._pressed].some(code => screenInput(code));
+    if (!kept && (wasPressed('action') || wasClicked(0))) startRound();
+  } else if (state === 'paused') {
+    if (wasPressed('pause')) show('playing');
+    else if (wasPressed('leave') && history.length > 1) history.back();   // back to Game Vibes, mid-round
+  } else if (wasPressed('pause')) {
+    show('paused');
+  } else {
+    _accumulator += dt;
+    for (let steps = 0; _accumulator >= STEP && steps < 12 && state === 'playing'; steps++) {
+      _inStep = true;
+      update(STEP);
+      _inStep = false;
+      _stepPressed.clear();
+      _stepClicks.clear();
+      _accumulator -= STEP;
+    }
+  }
+  if (state !== 'playing') { _accumulator = 0; _stepPressed.clear(); _stepClicks.clear(); }
+  _pressed.clear();
+  _clicks.clear();
+
+  if (typeof draw === 'function') draw(dt, _accumulator / STEP);
+  $('score').textContent = formatScore(score);
+  shake = Math.max(0, shake - dt);
+  const shakeX = (Math.random() - 0.5) * shake, shakeY = (Math.random() - 0.5) * shake;
+  camera.position.x += shakeX;
+  camera.position.y += shakeY;
+  renderer.render(scene, camera);
+  camera.position.x -= shakeX;
+  camera.position.y -= shakeY;
+}
+
+build();
+if (typeof resized === 'function') resized();
+reset();
+renderer.setAnimationLoop(frame);
+</script>
+</body>
+</html>

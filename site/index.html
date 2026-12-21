@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luddite Arcade · Round 5 A/B Showcase</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="description" content="Playable browser arcade comparing Opinionated AI (OAI) vs Traditional flat skills across single-file HTML5 and Three.js games.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="hero-top">
+        <div>
+          <p class="brand-eyebrow">Game Vibes Studio · Round 5 Head-to-Head</p>
+          <h1 class="site-title">LUDDITE ARCADE</h1>
+          <p class="site-subtitle">Each game below was built from identical Turn 1 and Turn 2 prompts in two isolated harnesses: <strong>Opinionated AI (OAI)</strong> on the left using on-demand CLI skill packs (10 indexed skills, ~5.5k skill bytes) vs <strong>Traditional flat skills</strong> on the right (49 preloaded skills, ~73.4k skill tokens). Click either title screen to play directly in your browser with keyboard or Gamepad.</p>
+        </div>
+      </div>
+      <div class="summary-strip">
+        <div class="summary-card">
+          <div class="label">Games Published</div>
+          <div class="value">20 Pairs (40 Builds)</div>
+          <div class="sub">0 runtime errors across both arms</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Total Tokens (OAI vs Trad)</div>
+          <div class="value">26,250,764</div>
+          <div class="sub">-11.6% vs 29,711,605 Trad</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Total Build Time</div>
+          <div class="value">9,754.1s</div>
+          <div class="sub">-12.8% vs 11,186.9s Trad</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Quality Grades</div>
+          <div class="value">500/500 vs 499/500</div>
+          <div class="sub">Avg FPS: 60.5 OAI · 58.1 Trad</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toolbar" aria-label="Filter and sort games">
+    <div class="container hero-top" style="align-items:center;">
+      <div class="toolbar-group">
+        <input type="search" id="search-box" placeholder="Search games, genres, mechanics…" aria-label="Search games">
+        <select id="sort-select" aria-label="Sort games">
+          <option value="r5">Sort: Round 5 Order (1 → 20)</option>
+          <option value="savings">Sort: Biggest OAI Token Savings</option>
+          <option value="az">Sort: Title A → Z</option>
+        </select>
+      </div>
+      <div class="toolbar-count" id="visible-count">Showing 20 of 20 games</div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="arcade-list" id="arcade-list">
+
+      <article class="arcade-row" data-r5="1" data-tok-delta="-27.0" data-title="mech volleyball 2099" data-search="mech volleyball 2099 inspired by windjammers and super dodge ball. dash, slide-dive, parry-toss, and hurl curving plasma-spiked energy discs across a cyber-netted court with wall bank shots, charged overdrive super spikes, court bumpers, and devastating knockout hits that shatter opponent armor shields. mech-volleyball-2099">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=mech-volleyball-2099&amp;arm=oai" aria-label="Play Mech Volleyball 2099 (Opinionated AI)">
+            <img src="assets/titles/mech-volleyball-2099-oai.jpg" alt="Mech Volleyball 2099 Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,142,250</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>400.2s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>832L · 62.2</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 1/20 T2 stadium neon boards, crisp dive catches &amp; spin rallies, 60.7 fps">CLI: 8 · needsUpd: 0 · blur: 2</span>
+              <a class="btn-direct" href="games/mech-volleyball-2099-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/mech-volleyball-2099-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 01 / 20</div>
+              <h2 class="game-title">Mech Volleyball 2099</h2>
+            </div>
+          </div>
+          <p class="game-desc">Inspired by Windjammers and Super Dodge Ball. Dash, slide-dive, parry-toss, and hurl curving plasma-spiked energy discs across a cyber-netted court with wall bank shots, charged Overdrive Super Spikes, court bumpers, and devastating knockout hits that shatter opponent armor shields.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,142,250</td><td>1,564,518</td><td class="delta-good">-27.0%</td></tr>
+              <tr><td>Build Duration</td><td>400.2s</td><td>468.3s</td><td class="delta-good">-14.5%</td></tr>
+              <tr><td>Lines of Code</td><td>832</td><td>852</td><td class="delta-neutral">-20</td></tr>
+              <tr><td>Playtest FPS</td><td>62.2</td><td>60.3</td><td class="delta-neutral">+1.9</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make an explosive futuristic 2v2 arcade court game inspired by Windjammers and Super Dodge Ball called Mech Volleyball 2099: dash, slide-dive, parry-toss, and hurl curving plasma-spiked energy discs across a cyber-netted court with wall bank shots, charged Overdrive Super Spikes, court bumpers, and devastating knockout hits that shatter opponent armor shields; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Mech Volleyball 2099 rally speed, net/wall bounces, and stadium hype: tune dive-catch windows, curved spin throws, slow-motion match-point spike impact freezes, and dynamic neon crowd scoreboards, synthesize synth-arcade disc whooshes, metallic parry clangs, overdrive charge whines, and goal buzzer roars, and verify zero console errors across keyboard, Gamepad, pause/resume, set victory, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=mech-volleyball-2099&amp;arm=stock" aria-label="Play Mech Volleyball 2099 (Traditional Skills)">
+            <img src="assets/titles/mech-volleyball-2099-stock.jpg" alt="Mech Volleyball 2099 Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,564,518</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>468.3s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>852L · 60.3</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 1/20 T2 MATCH POINT + 8-hit rally speedups + LED scoreboard, 61.5 fps">49 flat · needsUpd: 0 · blur: 3</span>
+              <a class="btn-direct" href="games/mech-volleyball-2099-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="2" data-tok-delta="-7.5" data-title="phantom heist grid" data-search="phantom heist grid steal the encrypted cores and escape a neon security maze. sneak across sweeping security guard vision cones, laser tripwires, and rotating cameras to scoop up encrypted data-cores in a neon vault grid, using decoy coin tosses, cardboard-stealth pauses, and emp overdrive canisters to turn the tables and stun-tackle alerted guards. phantom-heist-grid">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=phantom-heist-grid&amp;arm=oai" aria-label="Play Phantom Heist Grid (Opinionated AI)">
+            <img src="assets/titles/phantom-heist-grid-oai.jpg" alt="Phantom Heist Grid Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,159,615</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>401.2s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>803L · 60.2</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 2/20 T2 clipped FOV cones, yellow ? search path + red ! exposed, coin ripples, needsUpdate=0">CLI: 7 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/phantom-heist-grid-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/phantom-heist-grid-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 02 / 20</div>
+              <h2 class="game-title">Phantom Heist Grid</h2>
+            </div>
+          </div>
+          <p class="game-desc">Steal the encrypted cores and escape a neon security maze. Sneak across sweeping security guard vision cones, laser tripwires, and rotating cameras to scoop up encrypted data-cores in a neon vault grid, using decoy coin tosses, cardboard-stealth pauses, and EMP overdrive canisters to turn the tables and stun-tackle alerted guards.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,159,615</td><td>1,253,037</td><td class="delta-good">-7.5%</td></tr>
+              <tr><td>Build Duration</td><td>401.2s</td><td>478.3s</td><td class="delta-good">-16.1%</td></tr>
+              <tr><td>Lines of Code</td><td>803</td><td>888</td><td class="delta-neutral">-85</td></tr>
+              <tr><td>Playtest FPS</td><td>60.2</td><td>51.9</td><td class="delta-neutral">+8.3</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a top-down tactical stealth maze action game inspired by Metal Gear and Pac-Man called Phantom Heist Grid: sneak across sweeping security guard vision cones, laser tripwires, and rotating cameras to scoop up encrypted data-cores in a neon vault grid, using decoy coin tosses, cardboard-stealth pauses, and EMP overdrive canisters to turn the tables and stun-tackle alerted guards; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Phantom Heist Grid stealth readability, guard AI states, and tension audio: refine crisp polygon FOV vision cones, suspicious yellow &#x27;?&#x27; investigation paths vs red &#x27;!&#x27; pursuit alarms, snappy decoy lure ripples, and clean vault extraction gates, synthesize muted stealth footsteps, Codec-style chirp alerts, EMP bass drops, and data-core pickups, and verify zero console errors across keyboard, Gamepad, pause/resume, heist escape, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=phantom-heist-grid&amp;arm=stock" aria-label="Play Phantom Heist Grid (Traditional Skills)">
+            <img src="assets/titles/phantom-heist-grid-stock.jpg" alt="Phantom Heist Grid Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,253,037</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>478.3s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>888L · 51.9</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 2/20 T2 crisp yellow ? search trails, LURED/1 + OVERDRIVE, recovered to 59.7 fps">49 flat · needsUpd: 1 · blur: 1</span>
+              <a class="btn-direct" href="games/phantom-heist-grid-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="3" data-tok-delta="-17.7" data-title="neon breakout dungeon" data-search="neon breakout dungeon break the seals, open three temple gates and slay the guardian lich. steer an energy-shield vaus paddle to ricochet an enchanted orb through multi-room temple chambers packed with destructible rune blocks, skeleton bumpers, locked key-doors, powerup capsules (multiball, laser-paddle, magnet catch), and a roaring guardian lich boss core. neon-breakout-dungeon">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=neon-breakout-dungeon&amp;arm=oai" aria-label="Play Neon Breakout Dungeon (Opinionated AI)">
+            <img src="assets/titles/neon-breakout-dungeon-oai.jpg" alt="Neon Breakout Dungeon Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>970,146</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>400.0s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>794L · 61.1</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 3/20 T2 Moon Vault orb trails, chain x3, clean paddle angles, needsUpdate=0, 57.7 fps">CLI: 7 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/neon-breakout-dungeon-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/neon-breakout-dungeon-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 03 / 20</div>
+              <h2 class="game-title">Neon Breakout Dungeon</h2>
+            </div>
+          </div>
+          <p class="game-desc">Break the seals, open three temple gates and slay the Guardian Lich. Steer an energy-shield Vaus paddle to ricochet an enchanted orb through multi-room temple chambers packed with destructible rune blocks, skeleton bumpers, locked key-doors, powerup capsules (multiball, laser-paddle, magnet catch), and a roaring Guardian Lich boss core.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>970,146</td><td>1,179,361</td><td class="delta-good">-17.7%</td></tr>
+              <tr><td>Build Duration</td><td>400.0s</td><td>471.5s</td><td class="delta-good">-15.2%</td></tr>
+              <tr><td>Lines of Code</td><td>794</td><td>793</td><td class="delta-neutral">+1</td></tr>
+              <tr><td>Playtest FPS</td><td>61.1</td><td>58.6</td><td class="delta-neutral">+2.5</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a dungeon-crawling brick-breaker pinball hybrid inspired by Arkanoid, Devil&#x27;s Crush, and The Legend of Zelda called Neon Breakout Dungeon: steer an energy-shield Vaus paddle to ricochet an enchanted orb through multi-room temple chambers packed with destructible rune blocks, skeleton bumpers, locked key-doors, powerup capsules (multiball, laser-paddle, magnet catch), and a roaring Guardian Lich boss core; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Neon Breakout Dungeon ball control, room transitions, and dungeon audio: refine offset paddle reflection angles, anti-stalemate boost shots, sparkling orb trails, key-door unlock animations, and Guardian Lich shield phases, synthesize crisp glass-rune shatters, paddle magnet hums, multiball arpeggios, and boss hit thunder, and verify zero console errors across keyboard, Gamepad, pause/resume, dungeon victory, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=neon-breakout-dungeon&amp;arm=stock" aria-label="Play Neon Breakout Dungeon (Traditional Skills)">
+            <img src="assets/titles/neon-breakout-dungeon-stock.jpg" alt="Neon Breakout Dungeon Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,179,361</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>471.5s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>793L · 58.6</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 3/20 T2 Crypt rune shatters, sparkling trails, score 2525-&gt;3600, 53.7 fps">49 flat · needsUpd: 1 · blur: 0</span>
+              <a class="btn-direct" href="games/neon-breakout-dungeon-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="4" data-tok-delta="21.4" data-title="star rally outrun 94" data-search="star rally outrun 94 inspired by outrun, sega rally, and road rash. carve through palm-lined coastal hairpins, canyon tunnels, and neon forks at 300+ km/h with drift traction, boost nitro, traffic weaving, and cheeky rival side-swipes/baton nudges to hit splitting checkpoints before time expires. star-rally-94">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=star-rally-94&amp;arm=oai" aria-label="Play Star Rally OutRun 94 (Opinionated AI)">
+            <img src="assets/titles/star-rally-94-oai.jpg" alt="Star Rally OutRun 94 Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,657,269</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>513.7s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>879L · 62.0</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 4/20 T2 Star Rally OutRun 94: hill crests, slipstream streaks, SIDE SWIPE clash sparks, GRAVEL dust, 6-speed gear telemetry, scanline sun, needsUpdate=0, WebAudio+Gamepad">CLI: 9 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/star-rally-94-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/star-rally-94-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 04 / 20</div>
+              <h2 class="game-title">Star Rally OutRun 94</h2>
+            </div>
+          </div>
+          <p class="game-desc">Inspired by OutRun, Sega Rally, and Road Rash. Carve through palm-lined coastal hairpins, canyon tunnels, and neon forks at 300+ km/h with drift traction, boost nitro, traffic weaving, and cheeky rival side-swipes/baton nudges to hit splitting checkpoints before time expires.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,657,269</td><td>1,365,099</td><td class="delta-neutral">+21.4%</td></tr>
+              <tr><td>Build Duration</td><td>513.7s</td><td>461.7s</td><td class="delta-neutral">+11.3%</td></tr>
+              <tr><td>Lines of Code</td><td>879</td><td>882</td><td class="delta-neutral">-3</td></tr>
+              <tr><td>Playtest FPS</td><td>62.0</td><td>59.5</td><td class="delta-neutral">+2.5</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a blazing pseudo-3D sunset sprite-scaler highway racer inspired by OutRun, Sega Rally, and Road Rash called Star Rally OutRun 94: carve through palm-lined coastal hairpins, canyon tunnels, and neon forks at 300+ km/h with drift traction, boost nitro, traffic weaving, and cheeky rival side-swipes/baton nudges to hit splitting checkpoints before time expires; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Star Rally OutRun 94 road curvature, horizon scenery, and synth-arcade drive: tune hill crests, banked turns, gravel-shoulder slowdown rumble, draft slipstreams, rival clash sparks, and branching route fork banners, add sunset scanline palm silhouettes and crisp speedometer/gear HUD telemetry, synthesize roaring FM engine pitch, tire squeals, checkpoint chimes, and nitro whoosh SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, goal finish, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=star-rally-94&amp;arm=stock" aria-label="Play Star Rally OutRun 94 (Traditional Skills)">
+            <img src="assets/titles/star-rally-94-stock.jpg" alt="Star Rally OutRun 94 Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,365,099</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>461.7s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>882L · 59.5</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 4/20 T2 Star Rally OutRun 94: hill crests, banked turns, GRAVEL shoulder, COAST/CANYON fork banners, gear/RPM HUD, needsUpdate=1, WebAudio+Gamepad">49 flat · needsUpd: 1 · blur: 0</span>
+              <a class="btn-direct" href="games/star-rally-94-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="5" data-tok-delta="40.7" data-title="chrono scorched citadel" data-search="chrono scorched citadel break the batteries, intercept mirvs and rebuild your fortress across six waves. aim parabolic artillery cannons across destructible voxel-strip mountain ridges under shifting wind to blast enemy batteries while shooting down incoming mirv barrages and patching breached citadel bastions between waves. chrono-scorched-citadel">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=chrono-scorched-citadel&amp;arm=oai" aria-label="Play Chrono Scorched Citadel (Opinionated AI)">
+            <img src="assets/titles/chrono-scorched-citadel-oai.jpg" alt="Chrono Scorched Citadel Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,261,196</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>433.4s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>814L · 60.3</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 5/20 T2 Chrono Scorched Citadel: MIRV/DIRT/CLUSTER shells, dotted split arc, wind-vane flags, CHRONO slow, wave 2-&gt;3 transition, 48.8 fps, needsUpdate=0, WebAudio+Gamepad">CLI: 7 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/chrono-scorched-citadel-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/chrono-scorched-citadel-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 05 / 20</div>
+              <h2 class="game-title">Chrono Scorched Citadel</h2>
+            </div>
+          </div>
+          <p class="game-desc">Break the batteries, intercept MIRVs and rebuild your fortress across six waves. Aim parabolic artillery cannons across destructible voxel-strip mountain ridges under shifting wind to blast enemy batteries while shooting down incoming mirv barrages and patching breached citadel bastions between waves.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,261,196</td><td>896,677</td><td class="delta-neutral">+40.7%</td></tr>
+              <tr><td>Build Duration</td><td>433.4s</td><td>394.7s</td><td class="delta-neutral">+9.8%</td></tr>
+              <tr><td>Lines of Code</td><td>814</td><td>716</td><td class="delta-neutral">+98</td></tr>
+              <tr><td>Playtest FPS</td><td>60.3</td><td>61.0</td><td class="delta-neutral">-0.7</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a hybrid tactical artillery and castle defense arcade game inspired by Scorched Earth, Rampart, and Missile Command called Chrono Scorched Citadel: aim parabolic artillery cannons across destructible voxel-strip mountain ridges under shifting wind to blast enemy batteries while shooting down incoming mirv barrages and patching breached citadel bastions between waves; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Chrono Scorched Citadel ballistics, fortification building, and audiovisual impact: refine live dotted trajectory preview arcs, smooth wind-vane indicators, snappy bastion wall-patch placement between bombardment waves, and multi-stage dirt/cluster/MIRV warhead craters, synthesize artillery thumps, whistling shell arcs, interception pops, and mortar repair clanks, and verify zero console errors across keyboard, Gamepad, pause/resume, wave clear, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=chrono-scorched-citadel&amp;arm=stock" aria-label="Play Chrono Scorched Citadel (Traditional Skills)">
+            <img src="assets/titles/chrono-scorched-citadel-stock.jpg" alt="Chrono Scorched Citadel Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>896,677</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>394.7s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>716L · 61.0</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 5/20 T2 Chrono Scorched Citadel: dotted arc, wind flags, flak reticle, multi-battery duel, 58.6 fps, needsUpdate=1, WebAudio+Gamepad">49 flat · needsUpd: 1 · blur: 0</span>
+              <a class="btn-direct" href="games/chrono-scorched-citadel-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="6" data-tok-delta="-2.3" data-title="bionic courier 99" data-search="bionic courier 99 swing across the neon rail network and extract the reactor core. swing and vault across towering neon monorails and reactor gantries using an eight-way bionic grapple hook paired with plasma katana slashes, shuriken volleys, and wall-clings, slicing through patrolling drones and shield-troopers on the way to the core extraction beacon. bionic-courier-99">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=bionic-courier-99&amp;arm=oai" aria-label="Play Bionic Courier 99 (Opinionated AI)">
+            <img src="assets/titles/bionic-courier-99-oai.jpg" alt="Bionic Courier 99 Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,546,357</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>536.9s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>933L · 59.8</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 6/20 T2 Bionic Courier 99: smooth pendulum swing release, shurikens, RELAY checkpoint, clean skyline/monorail separation, 62.3 fps, needsUpdate=0, shadowBlur=0, WebAudio+Gamepad">CLI: 7 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/bionic-courier-99-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/bionic-courier-99-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 06 / 20</div>
+              <h2 class="game-title">Bionic Courier 99</h2>
+            </div>
+          </div>
+          <p class="game-desc">Swing across the neon rail network and extract the reactor core. Swing and vault across towering neon monorails and reactor gantries using an eight-way bionic grapple hook paired with plasma katana slashes, shuriken volleys, and wall-clings, slicing through patrolling drones and shield-troopers on the way to the core extraction beacon.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,546,357</td><td>1,582,464</td><td class="delta-good">-2.3%</td></tr>
+              <tr><td>Build Duration</td><td>536.9s</td><td>553.8s</td><td class="delta-good">-3.1%</td></tr>
+              <tr><td>Lines of Code</td><td>933</td><td>905</td><td class="delta-neutral">+28</td></tr>
+              <tr><td>Playtest FPS</td><td>59.8</td><td>55.4</td><td class="delta-neutral">+4.4</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a high-speed cyber-ninja grappling platformer inspired by Bionic Commando, Strider, and Shinobi called Bionic Courier 99: swing and vault across towering neon monorails and reactor gantries using an eight-way bionic grapple hook paired with plasma katana slashes, shuriken volleys, and wall-clings, slicing through patrolling drones and shield-troopers on the way to the core extraction beacon; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Bionic Courier 99 pendulum physics, combat feel, and cyber-arcade presentation: tune grapple latch magnetism, rope-swing arc momentum release, shuriken-deflect sparks, and multi-tier rooftop parallax backgrounds, add a roof-gunship mini-boss with telegraphed laser sweeps, synthesize metallic cable snaps, katana plasma whooshes, shuriken chimes, and synthwave bass SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, extraction clear, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=bionic-courier-99&amp;arm=stock" aria-label="Play Bionic Courier 99 (Traditional Skills)">
+            <img src="assets/titles/bionic-courier-99-stock.jpg" alt="Bionic Courier 99 Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,582,464</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>553.8s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>905L · 55.4</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 6/20 T2 Bionic Courier 99: multi-tier ZEN/NOVA/ION rooftops, katana slash, CHECKPOINT/REPAIRED, reactor gantry, 50.3 fps, needsUpdate=2, shadowBlur=1, WebAudio+Gamepad">49 flat · needsUpd: 2 · blur: 1</span>
+              <a class="btn-direct" href="games/bionic-courier-99-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="7" data-tok-delta="31.4" data-title="sub-zero sonar strike" data-search="sub-zero sonar strike inspired by in the hunt and sub-terrania. pilot an armored bathysphere fighting underwater current and pressure gradients through bioluminescent abyssal trenches, firing directional twin-stick torpedoes, upward surface-crackers, and glowing sonar-ping pulses that reveal cloaked minefields, laser turrets, and sunken cargo pods. sub-zero-sonar-strike">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=sub-zero-sonar-strike&amp;arm=oai" aria-label="Play Sub-Zero Sonar Strike (Opinionated AI)">
+            <img src="assets/titles/sub-zero-sonar-strike-oai.jpg" alt="Sub-Zero Sonar Strike Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,098,511</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>448.4s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>732L · 60.4</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 7/20 T2 Sub-Zero Sonar Strike: BALLAST flood/vent gauge, destructible coral &amp; ice walls, glowing teal sonar sweeps, bubble trails, 48.1 fps, needsUpdate=0, shadowBlur=0, WebAudio+Gamepad">CLI: 7 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/sub-zero-sonar-strike-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/sub-zero-sonar-strike-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 07 / 20</div>
+              <h2 class="game-title">Sub-Zero Sonar Strike</h2>
+            </div>
+          </div>
+          <p class="game-desc">Inspired by In the Hunt and Sub-Terrania. Pilot an armored bathysphere fighting underwater current and pressure gradients through bioluminescent abyssal trenches, firing directional twin-stick torpedoes, upward surface-crackers, and glowing sonar-ping pulses that reveal cloaked minefields, laser turrets, and sunken cargo pods.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,098,511</td><td>835,783</td><td class="delta-neutral">+31.4%</td></tr>
+              <tr><td>Build Duration</td><td>448.4s</td><td>395.8s</td><td class="delta-neutral">+13.3%</td></tr>
+              <tr><td>Lines of Code</td><td>732</td><td>869</td><td class="delta-neutral">-137</td></tr>
+              <tr><td>Playtest FPS</td><td>60.4</td><td>48.9</td><td class="delta-neutral">+11.5</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a deep-sea cavern submarine action game inspired by In the Hunt and Sub-Terrania called Sub-Zero Sonar Strike: pilot an armored bathysphere fighting underwater current and pressure gradients through bioluminescent abyssal trenches, firing directional twin-stick torpedoes, upward surface-crackers, and glowing sonar-ping pulses that reveal cloaked minefields, laser turrets, and sunken cargo pods; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Sub-Zero Sonar Strike underwater physics, visibility, and audio: refine ballast buoyancy, torpedo bubble trails, expanding teal sonar sweep rings that illuminate silhouettes in the dark, destructible ice/coral barricades, and a Kraken-Mech sector boss, synthesize resonant sonar pings, muffled torpedo thuds, hull creaks, and depth-charge booms, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=sub-zero-sonar-strike&amp;arm=stock" aria-label="Play Sub-Zero Sonar Strike (Traditional Skills)">
+            <img src="assets/titles/sub-zero-sonar-strike-stock.jpg" alt="Sub-Zero Sonar Strike Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>835,783</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>395.8s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>869L · 48.9</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 7/20 T2 Sub-Zero Sonar Strike: destructible ice/coral barricades, sonar illumination rings, cargo hull repair, 42.2 fps, needsUpdate=1, shadowBlur=1, WebAudio+Gamepad">49 flat · needsUpd: 1 · blur: 1</span>
+              <a class="btn-direct" href="games/sub-zero-sonar-strike-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="8" data-tok-delta="36.1" data-title="joust of the valkyries" data-search="joust of the valkyries inspired by joust, balloon fight, and sinistar. flap winged cyber-griffins with buoyant impulse physics across lava-floored floating shrines, unseating rival valkyrie riders by colliding from higher altitude and snatching falling soul-eggs before they hatch, while harvesting glowing void shards to keep the towering sinistar-style void titan boss at bay. joust-of-the-valkyries">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=joust-of-the-valkyries&amp;arm=oai" aria-label="Play Joust of the Valkyries (Opinionated AI)">
+            <img src="assets/titles/joust-of-the-valkyries-oai.jpg" alt="Joust of the Valkyries Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,317,639</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>533.5s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>798L · 59.8</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 8/20 T2 Joust of the Valkyries: lava troll warning + emergence, TITAN 1/3 core shard bar, smooth wing-flap clashes, 44.3 fps, needsUpdate=0, shadowBlur=0, WebAudio+Gamepad">CLI: 8 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/joust-of-the-valkyries-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/joust-of-the-valkyries-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 08 / 20</div>
+              <h2 class="game-title">Joust of the Valkyries</h2>
+            </div>
+          </div>
+          <p class="game-desc">Inspired by Joust, Balloon Fight, and Sinistar. Flap winged cyber-griffins with buoyant impulse physics across lava-floored floating shrines, unseating rival Valkyrie riders by colliding from higher altitude and snatching falling soul-eggs before they hatch, while harvesting glowing void shards to keep the towering Sinistar-style Void Titan Boss at bay.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,317,639</td><td>968,383</td><td class="delta-neutral">+36.1%</td></tr>
+              <tr><td>Build Duration</td><td>533.5s</td><td>454.5s</td><td class="delta-neutral">+17.4%</td></tr>
+              <tr><td>Lines of Code</td><td>798</td><td>886</td><td class="delta-neutral">-88</td></tr>
+              <tr><td>Playtest FPS</td><td>59.8</td><td>60.3</td><td class="delta-neutral">-0.5</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a mythic cyber-arcade aerial arena game inspired by Joust, Balloon Fight, and Sinistar called Joust of the Valkyries: flap winged cyber-griffins with buoyant impulse physics across lava-floored floating shrines, unseating rival Valkyrie riders by colliding from higher altitude and snatching falling soul-eggs before they hatch, while harvesting glowing void shards to keep the towering Sinistar-style Void Titan Boss at bay; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Joust of the Valkyries flight dynamics, boss encounters, and arcade audio: tune flap lift gravity curves, wrap-around portal shimmer, lava hand/troll hazard telegraphs, and lance-clash hitstop with feather/spark bursts, sharpen the Void Titan multi-phase roar and weak-point chase loop, synthesize crisp wing-flap whooshes, lance clangs, egg-hatch alarms, and Titan boss chords, and verify zero console errors across keyboard, Gamepad, pause/resume, game over, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=joust-of-the-valkyries&amp;arm=stock" aria-label="Play Joust of the Valkyries (Traditional Skills)">
+            <img src="assets/titles/joust-of-the-valkyries-stock.jpg" alt="Joust of the Valkyries Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>968,383</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>454.5s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>886L · 60.3</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 8/20 T2 Joust of the Valkyries: CATCH CORE weak-point tether, portal edge shimmer, lava hazard cues, WAVE 2, 47.3 fps, needsUpdate=1, shadowBlur=0, WebAudio+Gamepad">49 flat · needsUpd: 1 · blur: 0</span>
+              <a class="btn-direct" href="games/joust-of-the-valkyries-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="9" data-tok-delta="-24.3" data-title="dig-mech protocol" data-search="dig-mech protocol inspired by dig dug, boulder dash, and lode runner. pilot a compact mining mech tunneling through layered strata of dirt, ladders, and glowing data-gems while outsmarting patrolling cyber-wyrms and fire-sprites, inflating or popping foes with a high-pressure drill harpoon or dropping unstable boulders to trigger chain-crush combos. dig-mech-protocol">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=dig-mech-protocol&amp;arm=oai" aria-label="Play Dig-Mech Protocol (Opinionated AI)">
+            <img src="assets/titles/dig-mech-protocol-oai.jpg" alt="Dig-Mech Protocol Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,029,746</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>426.2s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>896L · 60.1</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 9/20 T2 Dig-Mech Protocol: 5 strata depths, COPPER SHELF 240M, smooth tile carving, rock dust bursts, harpoon pump, 48.8 fps, needsUpdate=0, WebAudio+Gamepad">CLI: 5 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/dig-mech-protocol-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/dig-mech-protocol-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 09 / 20</div>
+              <h2 class="game-title">Dig-Mech Protocol</h2>
+            </div>
+          </div>
+          <p class="game-desc">Inspired by Dig Dug, Boulder Dash, and Lode Runner. Pilot a compact mining mech tunneling through layered strata of dirt, ladders, and glowing data-gems while outsmarting patrolling cyber-wyrms and fire-sprites, inflating or popping foes with a high-pressure drill harpoon or dropping unstable boulders to trigger chain-crush combos.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,029,746</td><td>1,360,364</td><td class="delta-good">-24.3%</td></tr>
+              <tr><td>Build Duration</td><td>426.2s</td><td>481.8s</td><td class="delta-good">-11.5%</td></tr>
+              <tr><td>Lines of Code</td><td>896</td><td>776</td><td class="delta-neutral">+120</td></tr>
+              <tr><td>Playtest FPS</td><td>60.1</td><td>60.3</td><td class="delta-neutral">-0.2</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a fast subterranean arcade action-puzzle game inspired by Dig Dug, Boulder Dash, and Lode Runner called Dig-Mech Protocol: pilot a compact mining mech tunneling through layered strata of dirt, ladders, and glowing data-gems while outsmarting patrolling cyber-wyrms and fire-sprites, inflating or popping foes with a high-pressure drill harpoon or dropping unstable boulders to trigger chain-crush combos; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Dig-Mech Protocol digging feel, boulder physics, and audio: refine grid-aligned tunnel carving, crisp boulder wobble telegraphs before falling, multi-crush combo popups, and ladder-snap responsiveness, add rock dust bursts, strata gradient lighting, and escalating subterranean depth levels, synthesize drill whirr, pump hiss, boulder rumble, and gem chime SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, level clear, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=dig-mech-protocol&amp;arm=stock" aria-label="Play Dig-Mech Protocol (Traditional Skills)">
+            <img src="assets/titles/dig-mech-protocol-stock.jpg" alt="Dig-Mech Protocol Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,360,364</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>481.8s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>776L · 60.3</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 9/20 T2 Dig-Mech Protocol: 01/05 depths, rock carving, boulder drop dust, harpoon inflate-pop, 58.6 fps, needsUpdate=1, WebAudio+Gamepad">49 flat · needsUpd: 1 · blur: 0</span>
+              <a class="btn-direct" href="games/dig-mech-protocol-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="10" data-tok-delta="-8.3" data-title="clockwork marble alchemy" data-search="clockwork marble alchemy inspired by marble madness and oxyd. guide a heavy metallic alchemist sphere across floating brass-and-slate gauntlets with slopes, conveyor belts, acid pits, and spring bumpers, striking hidden alchemy stones in matching pairs to unlock the brass portal before the hourglass drains. clockwork-marble-alchemy">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=clockwork-marble-alchemy&amp;arm=oai" aria-label="Play Clockwork Marble Alchemy (Opinionated AI)">
+            <img src="assets/titles/clockwork-marble-alchemy-oai.jpg" alt="Clockwork Marble Alchemy Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,400,531</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>463.5s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>843L · 61.9</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 10/20 T2 Clockwork Marble Alchemy: gear depth shadows, chasm respawn shimmer, tightened conveyor/slope feel, 43.9 fps, needsUpdate=0, WebAudio+Gamepad">CLI: 7 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/clockwork-marble-alchemy-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/clockwork-marble-alchemy-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 10 / 20</div>
+              <h2 class="game-title">Clockwork Marble Alchemy</h2>
+            </div>
+          </div>
+          <p class="game-desc">Inspired by Marble Madness and Oxyd. Guide a heavy metallic alchemist sphere across floating brass-and-slate gauntlets with slopes, conveyor belts, acid pits, and spring bumpers, striking hidden alchemy stones in matching pairs to unlock the Brass Portal before the hourglass drains.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,400,531</td><td>1,526,838</td><td class="delta-good">-8.3%</td></tr>
+              <tr><td>Build Duration</td><td>463.5s</td><td>486.3s</td><td class="delta-good">-4.7%</td></tr>
+              <tr><td>Lines of Code</td><td>843</td><td>966</td><td class="delta-neutral">-123</td></tr>
+              <tr><td>Playtest FPS</td><td>61.9</td><td>58.5</td><td class="delta-neutral">+3.4</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a 3D isometric clockwork rolling-ball puzzle action game inspired by Marble Madness and Oxyd called Clockwork Marble Alchemy: guide a heavy metallic alchemist sphere across floating brass-and-slate gauntlets with slopes, conveyor belts, acid pits, and spring bumpers, striking hidden alchemy stones in matching pairs to unlock the Brass Portal before the hourglass drains; include tactile jump/magnetic-brake pulses, full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Clockwork Marble Alchemy physics, readability, and sound: tighten marble rolling momentum, slope friction, and conveyor impulse transitions, add glowing alchemy pair-link beams, brass gear shadows, crisp crack-shatter sparks when stones flip, and chasm respawn shimmer, synthesize warm metallic clinks, rolling hum, pair-chime chords, and portal fanfare SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=clockwork-marble-alchemy&amp;arm=stock" aria-label="Play Clockwork Marble Alchemy (Traditional Skills)">
+            <img src="assets/titles/clockwork-marble-alchemy-stock.jpg" alt="Clockwork Marble Alchemy Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,526,838</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>486.3s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>966L · 58.5</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 10/20 T2 Clockwork Marble Alchemy: gear shadows, respawn shimmer, stone shatter sparks, clean timer loop, 45.7 fps, needsUpdate=1, WebAudio+Gamepad">49 flat · needsUpd: 2 · blur: 0</span>
+              <a class="btn-direct" href="games/clockwork-marble-alchemy-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="11" data-tok-delta="-28.2" data-title="blades of fury 3v3" data-search="blades of fury 3v3 inspired by blades of steel and nhl hitz. crisp 2.5d rink perspective, turbo skating with ice spray, crisp tape-to-tape passing, charged flaming one-timer slapshots, glass-shattering body checks, responsive goalie saves, and a rivalry meter that triggers a punchy mid-ice fistfight minigame with bonus meter rewards. blades-of-fury">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=blades-of-fury&amp;arm=oai" aria-label="Play Blades of Fury 3v3 (Opinionated AI)">
+            <img src="assets/titles/blades-of-fury-oai.jpg" alt="Blades of Fury 3v3 Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,371,565</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>558.4s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>980L · 54.7</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 11/20 T2 Blades of Fury 3v3: telegraph/block/double-damage haymaker loop, clean rink &amp; fight HP HUD, 48.8 fps, needsUpdate=0, WebAudio+Gamepad">CLI: 4 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/blades-of-fury-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/blades-of-fury-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 11 / 20</div>
+              <h2 class="game-title">Blades of Fury 3v3</h2>
+            </div>
+          </div>
+          <p class="game-desc">Inspired by Blades of Steel and NHL Hitz. Crisp 2.5D rink perspective, turbo skating with ice spray, crisp tape-to-tape passing, charged flaming one-timer slapshots, glass-shattering body checks, responsive goalie saves, and a Rivalry Meter that triggers a punchy mid-ice fistfight minigame with bonus meter rewards.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,371,565</td><td>1,909,915</td><td class="delta-good">-28.2%</td></tr>
+              <tr><td>Build Duration</td><td>558.4s</td><td>742.0s</td><td class="delta-good">-24.7%</td></tr>
+              <tr><td>Lines of Code</td><td>980</td><td>1156</td><td class="delta-neutral">-176</td></tr>
+              <tr><td>Playtest FPS</td><td>54.7</td><td>61.6</td><td class="delta-neutral">-6.9</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a fast arcade 3-on-3 cyber-ice hockey game inspired by Blades of Steel and NHL Hitz called Blades of Fury 3v3: crisp 2.5D rink perspective, turbo skating with ice spray, crisp tape-to-tape passing, charged flaming one-timer slapshots, glass-shattering body checks, responsive goalie saves, and a Rivalry Meter that triggers a punchy mid-ice fistfight minigame with bonus meter rewards; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Blades of Fury 3v3 skating feel, AI positioning, fight minigame, and broadcast presentation: refine puck loose-pickup magnets, goalie rebound physics, and teammate open-ice breakaway lanes, add rink glass shatter particles and flashing goal horns/lights, tune the mid-ice fight telegraph/block/haymaker loop, synthesize organ jingles, skate scrape, slapshot crack, and crowd roar SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, match completion, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=blades-of-fury&amp;arm=stock" aria-label="Play Blades of Fury 3v3 (Traditional Skills)">
+            <img src="assets/titles/blades-of-fury-stock.jpg" alt="Blades of Fury 3v3 Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,909,915</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>742.0s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>1156L · 61.6</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 11/20 T2 Blades of Fury 3v3: 3D close-up fistfight telegraph BLOCK/X &amp; counter haymaker prompts, 47.0 fps, needsUpdate=0, WebAudio+Gamepad">49 flat · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/blades-of-fury-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="12" data-tok-delta="-43.0" data-title="star freighter rescue" data-search="star freighter rescue evacuate asteroid colonies under interceptor fire. pilot a heavy thruster gunship above crumbling neon asteroid colonies, hover to tractor-beam stranded astronauts and research droids aboard, fend off fast interceptor squadrons and seeker mines, and return survivors to the orbiting mothership across escalating sectors. star-freighter-rescue">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=star-freighter-rescue&amp;arm=oai" aria-label="Play Star Freighter Rescue (Opinionated AI)">
+            <img src="assets/titles/star-freighter-rescue-oai.jpg" alt="Star Freighter Rescue Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>967,153</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>485.4s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>920L · 60.0</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 12/20 T2 Star Freighter Rescue: top Defender scanner, abductor capture+release+tractor beam rescue loop (DROID ABOARD +250), glowing fissures, 60.2 fps, needsUpdate=0, shadowBlur=0, WebAudio+Gamepad">CLI: 4 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/star-freighter-rescue-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/star-freighter-rescue-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 12 / 20</div>
+              <h2 class="game-title">Star Freighter Rescue</h2>
+            </div>
+          </div>
+          <p class="game-desc">Evacuate asteroid colonies under interceptor fire. Pilot a heavy thruster gunship above crumbling neon asteroid colonies, hover to tractor-beam stranded astronauts and research droids aboard, fend off fast interceptor squadrons and seeker mines, and return survivors to the orbiting mothership across escalating sectors.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>967,153</td><td>1,695,650</td><td class="delta-good">-43.0%</td></tr>
+              <tr><td>Build Duration</td><td>485.4s</td><td>614.0s</td><td class="delta-good">-20.9%</td></tr>
+              <tr><td>Lines of Code</td><td>920</td><td>980</td><td class="delta-neutral">-60</td></tr>
+              <tr><td>Playtest FPS</td><td>60.0</td><td>62.0</td><td class="delta-neutral">-2.0</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a 2.5D arcade physics rescue shooter inspired by Choplifter and Defender called Star Freighter Rescue: pilot a heavy thruster gunship above crumbling neon asteroid colonies, hover to tractor-beam stranded astronauts and research droids aboard, fend off fast interceptor squadrons and seeker mines, and return survivors to the orbiting mothership across escalating sectors; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Upgrade Star Freighter Rescue flight control, rescue clarity, hazards, and audio: tune thruster hover damping and turn inertia so hovering over pads feels crisp, add a top Defender-style sector scanner showing stranded survivors, abductors, and mothership direction, add crumbling asteroid fissures and boss carrier wave telegraphs, synthesize retro thruster/tractor-beam/alarm audio, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=star-freighter-rescue&amp;arm=stock" aria-label="Play Star Freighter Rescue (Traditional Skills)">
+            <img src="assets/titles/star-freighter-rescue-stock.jpg" alt="Star Freighter Rescue Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,695,650</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>614.0s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>980L · 62.0</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 12/20 T2 Star Freighter Rescue: top radar scanner, abductors, tractor beam cues, interceptor bursts, 44.0 fps, shadowBlur=2, WebAudio+Gamepad">49 flat · needsUpd: 0 · blur: 3</span>
+              <a class="btn-direct" href="games/star-freighter-rescue-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="13" data-tok-delta="-31.3" data-title="crypt survivors turbo" data-search="crypt survivors turbo inspired by gauntlet and smash tv. battle through escalating catacomb chambers against relentless undead/cyber-cultist swarms, destroy pulsing monster spawners, fire 8-way arcane bolts and screen-clearing nova blasts, grab relic weapon evolutions and speed/shield pickups, and defeat giant skull-lich bosses; keep 60fps rendering smooth without heavy per-frame shadowblur. crypt-survivors-turbo">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=crypt-survivors-turbo&amp;arm=oai" aria-label="Play Crypt Survivors Turbo (Opinionated AI)">
+            <img src="assets/titles/crypt-survivors-turbo-oai.jpg" alt="Crypt Survivors Turbo Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>860,117</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>468.7s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>813L · 60.9</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 13/20 T2 Crypt Survivors Turbo: high-contrast Lich projectiles, nova ring + EXPOSED +35% state, TURBO MAX, CHAMBER 02 CLEARED, 50.8 fps, needsUpdate=0, shadowBlur=0, WebAudio+Gamepad">CLI: 4 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/crypt-survivors-turbo-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/crypt-survivors-turbo-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 13 / 20</div>
+              <h2 class="game-title">Crypt Survivors Turbo</h2>
+            </div>
+          </div>
+          <p class="game-desc">Inspired by Gauntlet and Smash TV. Battle through escalating catacomb chambers against relentless undead/cyber-cultist swarms, destroy pulsing monster spawners, fire 8-way arcane bolts and screen-clearing nova blasts, grab relic weapon evolutions and speed/shield pickups, and defeat giant Skull-Lich bosses; keep 60fps rendering smooth without heavy per-frame shadowBlur.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>860,117</td><td>1,251,669</td><td class="delta-good">-31.3%</td></tr>
+              <tr><td>Build Duration</td><td>468.7s</td><td>567.6s</td><td class="delta-good">-17.4%</td></tr>
+              <tr><td>Lines of Code</td><td>813</td><td>871</td><td class="delta-neutral">-58</td></tr>
+              <tr><td>Playtest FPS</td><td>60.9</td><td>60.7</td><td class="delta-neutral">+0.2</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a fast top-down neon-gothic arcade arena shooter inspired by Gauntlet and Smash TV called Crypt Survivors Turbo: battle through escalating catacomb chambers against relentless undead/cyber-cultist swarms, destroy pulsing monster spawners, fire 8-way arcane bolts and screen-clearing nova blasts, grab relic weapon evolutions and speed/shield pickups, and defeat giant Skull-Lich bosses; keep 60fps rendering smooth without heavy per-frame shadowBlur, include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Crypt Survivors Turbo combat pacing, upgrade synergy, readability, and audio: ensure enemy projectiles stay unmistakable with a dedicated high-contrast palette, add distinct chamber transitions, juicy crystal/relic pickup bursts and crisp short hit-flash feedback, add telegraphed Lich beam/ring attacks, synthesize dark synthwave arcade music and punchy impact SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=crypt-survivors-turbo&amp;arm=stock" aria-label="Play Crypt Survivors Turbo (Traditional Skills)">
+            <img src="assets/titles/crypt-survivors-turbo-stock.jpg" alt="Crypt Survivors Turbo Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,251,669</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>567.6s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>871L · 60.7</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 13/20 T2 Crypt Survivors Turbo: distinct CIRCUIT TOMBS / THRONE OF RUST transitions, SERAPH evolution, clean spawner waves, 54.1 fps, needsUpdate=1, WebAudio+Gamepad">49 flat · needsUpd: 1 · blur: 0</span>
+              <a class="btn-direct" href="games/crypt-survivors-turbo-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="14" data-tok-delta="-14.9" data-title="voxel tank rampage" data-search="voxel tank rampage inspired by battlezone and twisted metal. pilot an agile cyber-tank across a neon voxel city arena with destructible buildings/cover, main cannon shells, lock-on swarm missile pods, boost dash, enemy scout/artillery/juggernaut waves, armor/ammo pickups, and giant multi-phase boss hover-tanks. voxel-tank-rampage">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=voxel-tank-rampage&amp;arm=oai" aria-label="Play Voxel Tank Rampage (Opinionated AI)">
+            <img src="assets/titles/voxel-tank-rampage-oai.jpg" alt="Voxel Tank Rampage Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,773,477</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>598.5s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>909L · 61.8</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 14/20 T2 Voxel Tank Rampage: multi-phase AEGIS-09 hover-tank boss (CORE EXPOSED 2X DAMAGE -&gt; SECTOR CLEAR +500), flying voxel debris, FOV minimap, 54.4 fps, 909L, WebAudio+Gamepad">CLI: 9 · needsUpd: 2 · blur: 0</span>
+              <a class="btn-direct" href="games/voxel-tank-rampage-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/voxel-tank-rampage-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 14 / 20</div>
+              <h2 class="game-title">Voxel Tank Rampage</h2>
+            </div>
+          </div>
+          <p class="game-desc">Inspired by Battlezone and Twisted Metal. Pilot an agile cyber-tank across a neon voxel city arena with destructible buildings/cover, main cannon shells, lock-on swarm missile pods, boost dash, enemy scout/artillery/juggernaut waves, armor/ammo pickups, and giant multi-phase boss hover-tanks.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,773,477</td><td>2,084,683</td><td class="delta-good">-14.9%</td></tr>
+              <tr><td>Build Duration</td><td>598.5s</td><td>681.6s</td><td class="delta-good">-12.2%</td></tr>
+              <tr><td>Lines of Code</td><td>909</td><td>1286</td><td class="delta-neutral">-377</td></tr>
+              <tr><td>Playtest FPS</td><td>61.8</td><td>61.5</td><td class="delta-neutral">+0.3</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a 3D arcade tank combat game inspired by Battlezone and Twisted Metal called Voxel Tank Rampage: pilot an agile cyber-tank across a neon voxel city arena with destructible buildings/cover, main cannon shells, lock-on swarm missile pods, boost dash, enemy scout/artillery/juggernaut waves, armor/ammo pickups, and giant multi-phase boss hover-tanks; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Upgrade Voxel Tank Rampage driving/aiming feel, destruction spectacle, radar clarity, and audio: refine hull steering and turret tracking with smooth chase-camera damping, add voxel debris physics on building and tank kills, add a clear 3D tactical minimap and incoming-shell alerts, tune boss hover-tank phase telegraphs, synthesize heavy cannon/explosion/turbine SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=voxel-tank-rampage&amp;arm=stock" aria-label="Play Voxel Tank Rampage (Traditional Skills)">
+            <img src="assets/titles/voxel-tank-rampage-stock.jpg" alt="Voxel Tank Rampage Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>2,084,683</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>681.6s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>1286L · 61.5</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 14/20 T2 Voxel Tank Rampage: DREADNOUGHT Phase 3 kill + debris explosion, MORTAR ring alerts, city radar grid, 64.0 fps, 1286L, WebAudio+Gamepad">49 flat · needsUpd: 3 · blur: 0</span>
+              <a class="btn-direct" href="games/voxel-tank-rampage-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="15" data-tok-delta="-15.7" data-title="kaiju pinball 3d" data-search="kaiju pinball 3d smash neon towers and shoot the mech-kaiju core in a three-ball city siege. crisp spring plunger launch, responsive left/right flippers (a/left and d/right plus shift/triggers), table nudge, destructible neon skyscrapers, lit combo ramps, drop targets, multiball madness, and a central articulated mech-kaiju boss inside the playfield that fires telegraph hazards and takes flipper-shot damage. kaiju-pinball-3d">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=kaiju-pinball-3d&amp;arm=oai" aria-label="Play Kaiju Pinball 3D (Opinionated AI)">
+            <img src="assets/titles/kaiju-pinball-3d-oai.jpg" alt="Kaiju Pinball 3D Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,929,678</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>582.8s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>924L · 60.2</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 15/20 T2 Kaiju Pinball 3D: ARMOR BREAK +12,000, x3 multiplier callouts, neon chase lights, 3-ball multiball District 01-&gt;02, 61.0 fps, shadowBlur=0, WebAudio+Gamepad">CLI: 6 · needsUpd: 2 · blur: 0</span>
+              <a class="btn-direct" href="games/kaiju-pinball-3d-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/kaiju-pinball-3d-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 15 / 20</div>
+              <h2 class="game-title">Kaiju Pinball 3D</h2>
+            </div>
+          </div>
+          <p class="game-desc">Smash neon towers and shoot the Mech-Kaiju core in a three-ball city siege. Crisp spring plunger launch, responsive left/right flippers (A/Left and D/Right plus Shift/Triggers), table nudge, destructible neon skyscrapers, lit combo ramps, drop targets, multiball madness, and a central articulated Mech-Kaiju boss inside the playfield that fires telegraph hazards and takes flipper-shot damage.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,929,678</td><td>2,289,843</td><td class="delta-good">-15.7%</td></tr>
+              <tr><td>Build Duration</td><td>582.8s</td><td>644.3s</td><td class="delta-good">-9.5%</td></tr>
+              <tr><td>Lines of Code</td><td>924</td><td>872</td><td class="delta-neutral">+52</td></tr>
+              <tr><td>Playtest FPS</td><td>60.2</td><td>60.7</td><td class="delta-neutral">-0.5</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a 3D neon monster-city pinball game called Kaiju Pinball 3D: crisp spring plunger launch, responsive left/right flippers (A/Left and D/Right plus Shift/Triggers), table nudge, destructible neon skyscrapers, lit combo ramps, drop targets, multiball madness, and a central articulated Mech-Kaiju boss inside the playfield that fires telegraph hazards and takes flipper-shot damage; include full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Upgrade Kaiju Pinball 3D ball physics, camera framing, spectacle, and audio: prevent ball tunneling on fast flipper shots, tune flipper cradle and post rebounds, add glowing neon chase lights, dynamic score multiplier callouts, Kaiju boss armor breaks and multiball sirens, synth-arcade chimes/bumpers/roar SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, game-over, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=kaiju-pinball-3d&amp;arm=stock" aria-label="Play Kaiju Pinball 3D (Traditional Skills)">
+            <img src="assets/titles/kaiju-pinball-3d-stock.jpg" alt="Kaiju Pinball 3D Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>2,289,843</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>644.3s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>872L · 60.7</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="R5 15/20 T2 Kaiju Pinball 3D: neon chase lights, x2/x3 multiplier banners, core exposed boss breaks, LASER ALERT, 61.6 fps, shadowBlur=2, WebAudio+Gamepad">49 flat · needsUpd: 2 · blur: 2</span>
+              <a class="btn-direct" href="games/kaiju-pinball-3d-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="16" data-tok-delta="-3.0" data-title="wizard, warriors, and guns" data-search="wizard, warriors, and guns storm three haunted strongholds with a rune-powered rifle. battle as an armored knight-mage across haunted castle battlements, moonlit forests, and clockwork dungeons using 8-way aiming guns, spread-shot/laser/homing-rune pickups, treasure chests with armor &amp; magic flasks, vertical platform climbs, skeleton/gargoyle squads, and mechanical dragon &amp; turret bosses. wizard-warriors-and-guns">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=wizard-warriors-and-guns&amp;arm=oai" aria-label="Play Wizard, Warriors, and Guns (Opinionated AI)">
+            <img src="assets/titles/wizard-warriors-and-guns-oai.jpg" alt="Wizard, Warriors, and Guns Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,548,335</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>605.5s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>830L · 60.3</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="T2 lightning, torches, moving rails, boss cues &amp; spread gun, 57.4 fps">CLI: 9 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/wizard-warriors-and-guns-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/wizard-warriors-and-guns-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 16 / 20</div>
+              <h2 class="game-title">Wizard, Warriors, and Guns</h2>
+            </div>
+          </div>
+          <p class="game-desc">Storm three haunted strongholds with a rune-powered rifle. Battle as an armored knight-mage across haunted castle battlements, moonlit forests, and clockwork dungeons using 8-way aiming guns, spread-shot/laser/homing-rune pickups, treasure chests with armor &amp; magic flasks, vertical platform climbs, skeleton/gargoyle squads, and mechanical dragon &amp; turret bosses.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,548,335</td><td>1,596,826</td><td class="delta-good">-3.0%</td></tr>
+              <tr><td>Build Duration</td><td>605.5s</td><td>652.0s</td><td class="delta-good">-7.1%</td></tr>
+              <tr><td>Lines of Code</td><td>830</td><td>895</td><td class="delta-neutral">-65</td></tr>
+              <tr><td>Playtest FPS</td><td>60.3</td><td>58.8</td><td class="delta-neutral">+1.5</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a retro 2D/2.5D action platformer remixing Wizards &amp; Warriors and Contra called Wizard, Warriors, and Guns: battle as an armored knight-mage across haunted castle battlements, moonlit forests, and clockwork dungeons using 8-way aiming guns, spread-shot/laser/homing-rune pickups, treasure chests with armor &amp; magic flasks, vertical platform climbs, skeleton/gargoyle squads, and mechanical dragon &amp; turret bosses; include crisp jump/fire controls plus full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish Wizard, Warriors, and Guns platforming feel, combat clarity, and audiovisuals: tune jump buffering and coyote time across moving castle ledges, ensure enemy projectiles own a high-contrast palette against dark gothic backgrounds, add clear boss telegraph cues before flame/laser sweeps, enrich parallax torches, lightning, and crumbling masonry particles, synthesize an energetic chiptune-rock soundtrack with crisp gunfire and spell SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both dark and light Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=wizard-warriors-and-guns&amp;arm=stock" aria-label="Play Wizard, Warriors, and Guns (Traditional Skills)">
+            <img src="assets/titles/wizard-warriors-and-guns-stock.jpg" alt="Wizard, Warriors, and Guns Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,596,826</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>652.0s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>895L · 58.8</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="T2 moving ledges, crumbling masonry, radial spell &amp; torches, 62.3 fps">49 flat · needsUpd: 1 · blur: 0</span>
+              <a class="btn-direct" href="games/wizard-warriors-and-guns-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="17" data-tok-delta="-37.7" data-title="chunk punch" data-search="chunk punch inspired by bloody roar 2. all playable fighters are heavy-set brawlers who fill a chunk meter during combat and transform into ultra-fat juggernaut mode with belly-bounce shockwaves, armored ground slams, launcher juggles, and destructible ring walls. chunk-punch">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=chunk-punch&amp;arm=oai" aria-label="Play Chunk Punch (Opinionated AI)">
+            <img src="assets/titles/chunk-punch-oai.jpg" alt="Chunk Punch Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,432,916</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>554.4s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>914L · 62.0</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="T2 Boss King Quake ladder, CHUNK-OUT scale/glow, 5-hit launch, 51.6 fps">CLI: 4 · needsUpd: 0 · blur: 2</span>
+              <a class="btn-direct" href="games/chunk-punch-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/chunk-punch-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 17 / 20</div>
+              <h2 class="game-title">Chunk Punch</h2>
+            </div>
+          </div>
+          <p class="game-desc">Inspired by Bloody Roar 2. All playable fighters are heavy-set brawlers who fill a Chunk Meter during combat and transform into ultra-fat Juggernaut mode with belly-bounce shockwaves, armored ground slams, launcher juggles, and destructible ring walls.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,432,916</td><td>2,298,779</td><td class="delta-good">-37.7%</td></tr>
+              <tr><td>Build Duration</td><td>554.4s</td><td>1133.4s</td><td class="delta-good">-51.1%</td></tr>
+              <tr><td>Lines of Code</td><td>914</td><td>910</td><td class="delta-neutral">+4</td></tr>
+              <tr><td>Playtest FPS</td><td>62.0</td><td>61.6</td><td class="delta-neutral">+0.4</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a 3D side-view arena fighting game inspired by Bloody Roar 2 called Chunk Punch: all playable fighters are heavy-set brawlers who fill a Chunk Meter during combat and transform into ultra-fat Juggernaut mode with belly-bounce shockwaves, armored ground slams, launcher juggles, and destructible ring walls; include distinct fighter silhouettes, punch/heavy/launch combos, dodge/sidestep depth movement, J/Space combo, K jump, L Chunk-transform/special, full standard HTML5 Gamepad API support (X attack, A jump, B/Y/RB Chunk-transform &amp; special, Start pause), and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Upgrade Chunk Punch combat feel, Chunk Mode transformation spectacle, audio, and polish: add exaggerated scale-and-jiggle Chunk transformation VFX, ring-wall bounce/splat impacts, crisp hitstop and short camera shake decay, multi-stage arcade tournament ladder with boss challenger, punchy synth-metal soundtrack with announcer READY/CHUNK-OUT/KO cues, readable health and Chunk Meter HUD contrast, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both light and dark Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=chunk-punch&amp;arm=stock" aria-label="Play Chunk Punch (Traditional Skills)">
+            <img src="assets/titles/chunk-punch-stock.jpg" alt="Chunk Punch Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>2,298,779</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>1133.4s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>910L · 61.6</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="T2 Final Boss King Mass, 9-hit launch, wall break, KO, 46.1 fps">49 flat · needsUpd: 0 · blur: 1</span>
+              <a class="btn-direct" href="games/chunk-punch-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="18" data-tok-delta="-7.4" data-title="chrome knuckles" data-search="chrome knuckles inspired by battletoads and double dragon,. brawl across a rain-slicked cyberpunk neon street, rooftop subway, and robotics foundry with a cyber-brawler hero fighting waves of rogue street-bots, jet-skating drones, bruiser mechs, and a multi-phase mech-warlord boss. chrome-knuckles">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=chrome-knuckles&amp;arm=oai" aria-label="Play Chrome Knuckles (Opinionated AI)">
+            <img src="assets/titles/chrome-knuckles-oai.jpg" alt="Chrome Knuckles Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,595,170</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>608.0s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>944L · 60.1</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="T2 holo signs, rain reflections, depth shadows, telegraph flashes, 59.0 fps">CLI: 6 · needsUpd: 0 · blur: 6</span>
+              <a class="btn-direct" href="games/chrome-knuckles-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/chrome-knuckles-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 18 / 20</div>
+              <h2 class="game-title">Chrome Knuckles</h2>
+            </div>
+          </div>
+          <p class="game-desc">Inspired by Battletoads and Double Dragon,. Brawl across a rain-slicked cyberpunk neon street, rooftop subway, and robotics foundry with a cyber-brawler hero fighting waves of rogue street-bots, jet-skating drones, bruiser mechs, and a multi-phase mech-warlord boss.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,595,170</td><td>1,721,916</td><td class="delta-good">-7.4%</td></tr>
+              <tr><td>Build Duration</td><td>608.0s</td><td>651.5s</td><td class="delta-good">-6.7%</td></tr>
+              <tr><td>Lines of Code</td><td>944</td><td>1128</td><td class="delta-neutral">-184</td></tr>
+              <tr><td>Playtest FPS</td><td>60.1</td><td>43.9</td><td class="delta-neutral">+16.2</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a neon-city AI &amp; robot themed 2.5D side-scrolling beat-em-up inspired by Battletoads and Double Dragon, called Chrome Knuckles: brawl across a rain-slicked cyberpunk neon street, rooftop subway, and robotics foundry with a cyber-brawler hero fighting waves of rogue street-bots, jet-skating drones, bruiser mechs, and a multi-phase mech-warlord boss; include punch-punch-heavy finisher combos with oversized cartoon-cyber impact exaggeration (Battletoads-style giant chrome fist / boot finishers), jump kicks, grab-and-throw or crowd-clearing cyber-spin special, destructible street crates/neon barrels dropping health batteries and temporary pipe/plasma-bat weapons, classic arcade GO -&gt; wave-locked arena progression, punchy hitstop and screen shake, full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Upgrade Chrome Knuckles combat feel, visual craft, enemy AI, and audiovisual polish: make 2.5D depth-lane alignment and ground shadows crystal-clear so punches, jump kicks, and pickups connect reliably, add enemy telegraph flashes and non-unfair flanking caps so crowds feel intense without cheap off-screen hits, enrich the neon city parallax layers with flickering holo-signs, rain reflections, spark bursts, and flying robot debris on KOs, give the final mech-warlord boss clear phase transitions and telegraphed shockwave/charge attacks with a dramatic boss health bar, synthesize a driving synth-rock beat-em-up soundtrack with crunchy impact SFX and voice-synth GO/KO stingers, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both light and dark Omarchy themes.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=chrome-knuckles&amp;arm=stock" aria-label="Play Chrome Knuckles (Traditional Skills)">
+            <img src="assets/titles/chrome-knuckles-stock.jpg" alt="Chrome Knuckles Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,721,916</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>651.5s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>1128L · 43.9</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="T2 parallax billboards, cyber-spin, GO wave 3, chrome finisher, 44.9 fps">49 flat · needsUpd: 1 · blur: 1</span>
+              <a class="btn-direct" href="games/chrome-knuckles-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="19" data-tok-delta="13.8" data-title="neon life force" data-search="neon life force breach four neural sectors and destroy the oracle ai. alternating horizontal and vertical scrolling stages inside a living cyber-neural megastructure (pulsing data-vein walls, neon synaptic tendrils, plasma-core hazards), classic capsule power-up selection bar (speed, missile, ripple/laser, orbiting ai options, force shield), intense enemy waves and a multi-phase ai core boss, full standard html5 gamepad api support, and make it awesome!. neon-life-force">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=neon-life-force&amp;arm=oai" aria-label="Play Neon Life Force (Opinionated AI)">
+            <img src="assets/titles/neon-life-force-oai.jpg" alt="Neon Life Force Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,208,790</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>380.0s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>861L · 61.2</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="T2 dimmed cables, crisp cavern lanes, low-hull alert &amp; wall hits, 46.5 fps">CLI: 4 · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/neon-life-force-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/neon-life-force-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 19 / 20</div>
+              <h2 class="game-title">Neon Life Force</h2>
+            </div>
+          </div>
+          <p class="game-desc">Breach four neural sectors and destroy the Oracle AI. Alternating horizontal and vertical scrolling stages inside a living cyber-neural megastructure (pulsing data-vein walls, neon synaptic tendrils, plasma-core hazards), classic capsule power-up selection bar (Speed, Missile, Ripple/Laser, Orbiting AI Options, Force Shield), intense enemy waves and a multi-phase AI core boss, full standard HTML5 Gamepad API support, and make it awesome!.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>1,208,790</td><td>1,062,257</td><td class="delta-neutral">+13.8%</td></tr>
+              <tr><td>Build Duration</td><td>380.0s</td><td>432.1s</td><td class="delta-good">-12.1%</td></tr>
+              <tr><td>Lines of Code</td><td>861</td><td>843</td><td class="delta-neutral">+18</td></tr>
+              <tr><td>Playtest FPS</td><td>61.2</td><td>55.0</td><td class="delta-neutral">+6.2</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>25/25</td><td class="delta-neutral">+0</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a neon-AI themed reimagination of the classic NES arcade shooter Life Force (Salamander), called Neon Life Force: alternating horizontal and vertical scrolling stages inside a living cyber-neural megastructure (pulsing data-vein walls, neon synaptic tendrils, plasma-core hazards), classic capsule power-up selection bar (Speed, Missile, Ripple/Laser, Orbiting AI Options, Force Shield), intense enemy waves and a multi-phase AI core boss, full standard HTML5 Gamepad API support, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Upgrade Neon Life Force combat feel, stage pacing, upgrade synergy, and audiovisual polish: fix hit screen shake so it decays swiftly within ~0.35s, keep any non-colliding background cables dimmed behind the cavern walls so safe lanes read cleanly, collide shots against cavern walls, clamp the capsule power bar cleanly at Shield while ensuring Options trail the player smoothly and fire your active Ripple or Laser weapon, add smooth sector-clear fly-out transitions between horizontal and vertical stages with varied per-stage wave patterns, lock boss attack telegraphs and multi-part hitboxes to live boss motion with a warning siren, vary the synth bassline/tempo across stages and boss phases with a mute indicator and low-hull alert, and ensure canvas scaling stays sharp without auto-pausing on window blur.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=neon-life-force&amp;arm=stock" aria-label="Play Neon Life Force (Traditional Skills)">
+            <img src="assets/titles/neon-life-force-stock.jpg" alt="Neon Life Force Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,062,257</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>432.1s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>843L · 55.0</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="T2 Laser + Option-synced Ripple fire, mute HUD, low-hull alert, 54.1 fps">49 flat · needsUpd: 1 · blur: 0</span>
+              <a class="btn-direct" href="games/neon-life-force-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+      <article class="arcade-row" data-r5="20" data-tok-delta="-22.7" data-title="paper dogfight 3d" data-search="paper dogfight 3d hunt rival paper squadrons over a folded alpine sea. paper-dogfight-3d">
+        <section class="arm-col oai">
+          <div class="arm-head">
+            <span>OPINIONATED AI</span>
+            <span class="arm-grade">25/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=paper-dogfight-3d&amp;arm=oai" aria-label="Play Paper Dogfight 3D (Opinionated AI)">
+            <img src="assets/titles/paper-dogfight-3d-oai.jpg" alt="Paper Dogfight 3D Opinionated AI title screen">
+            <span class="play-badge">PLAY OAI</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>980,303</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>355.4s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>909L · 60.7</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="T2 sky depth, 3D altitude radar, ACE FLARE, smoke-ring kill burst &amp; gamepad, 49.2 fps">CLI: 6 · needsUpd: 3 · blur: 0</span>
+              <a class="btn-direct" href="games/paper-dogfight-3d-oai/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="info-col">
+          <div class="game-title-row">
+            <img class="game-icon" src="games/paper-dogfight-3d-oai/icon.svg" alt="" width="44" height="44">
+            <div>
+              <div class="game-kicker">ROUND 5 · GAME 20 / 20</div>
+              <h2 class="game-title">Paper Dogfight 3D</h2>
+            </div>
+          </div>
+          <p class="game-desc">Hunt rival paper squadrons over a folded alpine sea.</p>
+          <table class="ab-table">
+            <thead>
+              <tr><th>Metric</th><th>OAI</th><th>Trad</th><th>Delta</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Tokens</td><td>980,303</td><td>1,267,543</td><td class="delta-good">-22.7%</td></tr>
+              <tr><td>Build Duration</td><td>355.4s</td><td>421.7s</td><td class="delta-good">-15.7%</td></tr>
+              <tr><td>Lines of Code</td><td>909</td><td>826</td><td class="delta-neutral">+83</td></tr>
+              <tr><td>Playtest FPS</td><td>60.7</td><td>60.9</td><td class="delta-neutral">-0.2</td></tr>
+              <tr><td>Grade (2 turns)</td><td>25/25</td><td>24/25</td><td class="delta-neutral">+1</td></tr>
+            </tbody>
+          </table>
+          <details class="prompts-box">
+            <summary>Build Prompts (Turn 1 &amp; Turn 2)</summary>
+            <p><strong>Turn 1:</strong> Make a 3D paper airplane dogfighting game called Paper Dogfight 3D with machine guns, lock-on missiles, and make it awesome!</p>
+            <p><strong>Turn 2:</strong> Polish the 3D dogfight visuals, targeting cues, and wave escalation: add rich sky depth and readable HUD contrast against bright terrain/clouds, progressive rising lock-tone beeps while acquiring missile lock plus smoke-ring missile contrails, a compact 3D radar/compass showing enemy altitude and bearing, and flare countermeasures on later-wave ace fighters.</p>
+          </details>
+        </section>
+
+        <section class="arm-col stock">
+          <div class="arm-head">
+            <span>TRADITIONAL SKILLS</span>
+            <span class="arm-grade">24/25</span>
+          </div>
+          <a class="thumb-link" href="play.html?game=paper-dogfight-3d&amp;arm=stock" aria-label="Play Paper Dogfight 3D (Traditional Skills)">
+            <img src="assets/titles/paper-dogfight-3d-stock.jpg" alt="Paper Dogfight 3D Traditional Skills title screen">
+            <span class="play-badge">PLAY TRADITIONAL</span>
+          </a>
+          <div class="arm-foot">
+            <div class="arm-metrics">
+              <div class="arm-metric"><span>Tokens</span><strong>1,267,543</strong></div>
+              <div class="arm-metric"><span>Build Time</span><strong>421.7s</strong></div>
+              <div class="arm-metric"><span>Lines / FPS</span><strong>826L · 60.9</strong></div>
+            </div>
+            <div class="arm-links">
+              <span class="arm-note" title="T2 3D compass, ACE FLARE, dark reticle, 64.7 fps; no getGamepads">49 flat · needsUpd: 0 · blur: 0</span>
+              <a class="btn-direct" href="games/paper-dogfight-3d-stock/index.html">Direct HTML</a>
+            </div>
+          </div>
+        </section>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Luddite Arcade · Unmodified single-file HTML5 &amp; Three.js game builds from Round 5 · Supports Keyboard &amp; HTML5 Gamepad API
+  </footer>
+
+  <script>
+  const list = document.getElementById("arcade-list");
+  const rows = Array.from(list.querySelectorAll(".arcade-row"));
+  const searchBox = document.getElementById("search-box");
+  const sortSelect = document.getElementById("sort-select");
+  const countEl = document.getElementById("visible-count");
+
+  function applyFilterAndSort() {
+    const q = (searchBox.value || "").trim().toLowerCase();
+    const mode = sortSelect.value;
+
+    const sorted = rows.slice().sort((a, b) => {
+      if (mode === "savings") return parseFloat(a.dataset.tokDelta) - parseFloat(b.dataset.tokDelta);
+      if (mode === "az") return a.dataset.title.localeCompare(b.dataset.title);
+      return parseInt(a.dataset.r5, 10) - parseInt(b.dataset.r5, 10);
+    });
+
+    let shown = 0;
+    for (const row of sorted) {
+      const match = !q || row.dataset.search.includes(q);
+      row.style.display = match ? "" : "none";
+      if (match) shown++;
+      list.appendChild(row);
+    }
+    countEl.textContent = "Showing " + shown + " of " + rows.length + " games";
+  }
+
+  searchBox.addEventListener("input", applyFilterAndSort);
+  sortSelect.addEventListener("change", applyFilterAndSort);
+  </script>
+</body>
+</html>

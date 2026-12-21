@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom Heist Grid</title>
+<meta name="description" content="Steal encrypted cores, dodge security and escape the neon vault.">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace; }
+  canvas { display: block; }
+  #hud { position: fixed; inset: 16px 20px auto 20px; display: flex; justify-content: space-between; font-size: 20px; pointer-events: none; }
+  .screen { position: fixed; inset: 0; display: none; place-items: center; text-align: center; pointer-events: none; background: color-mix(in srgb, var(--background) 45%, transparent); }
+  .screen.show { display: grid; }
+  .screen > div { padding: 28px 44px; border-radius: 14px; background: color-mix(in srgb, var(--background) 88%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); }
+  .screen button, .screen [data-click] { pointer-events: auto; }
+  .screen h1 { margin: 0 0 16px; font-size: 64px; letter-spacing: 4px; color: var(--accent); }
+  .screen p { margin: 8px 0; font-size: 18px; }
+  .key { color: var(--accent); }
+  .dim { color: color-mix(in srgb, var(--foreground) 55%, var(--background)); }
+  #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 18px; text-align: left; }
+#hud{display:none}#title{background:none}.screen>div{padding:3vmin 4vmin;border-radius:0;border:2px solid var(--accent)}.screen h1{font-size:6vmin}.screen p,#help table{font-size:min(2.4vmin,2vw)}#help table{border-spacing:1.7vmin 1vmin}.screen{background:color-mix(in srgb,var(--background) 64%,transparent)}
+</style>
+<!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
+     three.min.js beside the games, since a page opened from a file can load a
+     script next to it but not a module. -->
+<script src="../three.min.js"></script>
+</head>
+<body>
+<div id="hud"><span id="score"></span><span id="best"></span></div>
+<div id="title" class="screen show" aria-label="Phantom Heist Grid. Steal every core and reach the exit. Space to start."></div>
+<div id="paused" class="screen"><div>
+  <h1>PAUSED</h1>
+  <p>Press <span class="key">Esc / Start</span> to resume · ? for controls</p>
+  <p class="leave">Press <span class="key">Q</span> to go back to Game Vibes</p>
+</div></div>
+
+<div id="over" class="screen"><div>
+  <h1 id="over-title">GAME OVER</h1>
+  <p id="over-detail"></p>
+  <p id="over-best" class="key"></p>
+  <p>Press <span class="key">Space / A</span> to play again</p>
+</div></div>
+
+<div id="help" class="screen"><div>
+  <h1>CONTROLS</h1>
+  <table>
+<tr><td class="key">WASD / Arrows · LS / D-pad</td><td>Move</td></tr>
+<tr><td class="key">Space · A / RT</td><td>Toss coin ahead · right stick aims</td></tr>
+<tr><td class="key">Hold C / Shift · B / LT</td><td>Hide in a box before detection</td></tr>
+<tr><td class="key">E · X / RB</td><td>Use EMP, run into guards to stun</td></tr>
+<tr><td class="key">Esc / P · Start</td><td>Pause or resume</td></tr>
+<tr><td class="key">M · LB</td><td>Toggle sound</td></tr>
+<tr><td class="key">? · Y</td><td>Field guide</td></tr>
+<tr><td class="key">Q · Back</td><td>Leave while paused</td></tr>
+</table><p>Collect all cyan cores, then reach EXIT. Avoid red beams.</p>
+<p>Yellow ? investigates a sound or sighting. Red ! pursues your last location.</p><p>Break sight to lose pursuit. The box won’t stop a collision.</p>
+<p class="dim">Press any key to close</p>
+</div></div>
+
+<script type="module">
+
+// =============================================================================
+// SETTINGS — change these.
+// NAME namespaces saved data. PALETTE is the desktop's theme, which Game Vibes hands the game
+// as it opens; the colours written here only stand in without one, so leave them and take
+// every colour in the game from PALETTE.
+// =============================================================================
+const NAME = 'phantom-heist-grid';
+const PALETTE = themed({
+  mode: 'dark',
+  background: '#1a1b26', foreground: '#a9b1d6', accent: '#7aa2f7', muted: '#414868',
+  red: '#f7768e', green: '#9ece6a', yellow: '#e0af68', blue: '#7aa2f7', magenta: '#ad8ee6', cyan: '#449dab', orange: '#eb927b',
+});
+const BEST_IS = 'higher';                 // 'lower' for times and move counts: then only a won round can set it
+const formatScore = value => Math.floor(value).toLocaleString();
+const KEY_REPEAT = false;                 // true: a held move key repeats, for cursors on boards and cards
+
+// =============================================================================
+// THE FRAME, PART ONE: what the game builds on. Keep it; change only ACTIONS, the camera,
+// the lights and the fog. The game may use: renderer, scene, camera, sun, fitCamera, saved,
+// FIXED_SEED, random, isHeld, wasPressed, pointer, wasClicked, pick, pickPlane, sound, noise,
+// score, best, state, shake, $. Names starting with _ are the frame's alone.
+// =============================================================================
+
+// omarchy-games-vibes-launch opens the game as index.html#palette=<the current theme as JSON>, and
+// `omarchy agent look page --theme` does the same for another theme. #seed=1 replays the same round.
+function launchParam(name) {
+  return new URLSearchParams(location.hash.slice(1)).get(name);
+}
+
+function themed(fallback) {
+  let current = {};
+  try { current = JSON.parse(launchParam('palette') ?? '{}'); } catch {}
+  const palette = { ...fallback };
+  for (const key of Object.keys(fallback)) {
+    const value = current[key];
+    if (key === 'mode' ? value === 'light' || value === 'dark' : /^#[0-9a-f]{6}$/i.test(value ?? '')) palette[key] = value;
+  }
+  return palette;
+}
+
+for (const [key, value] of Object.entries(PALETTE)) document.documentElement.style.setProperty(`--${key}`, value);
+
+// Saved data. Storage can fail or hold junk; the game must still run.
+const saved = {
+  get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(`omarchy-game:${NAME}:${key}`)); return v ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(`omarchy-game:${NAME}:${key}`, JSON.stringify(value)); } catch {} },
+  remove(key) { try { localStorage.removeItem(`omarchy-game:${NAME}:${key}`); } catch {} },
+};
+
+// Seeded randomness, so #seed=1 plays the same round on every run.
+const FIXED_SEED = launchParam('seed') !== null;
+let _seed = Number(launchParam('seed') ?? Date.now()) >>> 0;
+function random() {
+  _seed = (_seed + 0x6d2b79f5) >>> 0;
+  let t = Math.imul(_seed ^ (_seed >>> 15), _seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+// Without WebGL nothing can draw, so say so in the window rather than show a title screen that never starts.
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (error) {
+  for (const screen of document.querySelectorAll('.screen, #hud')) screen.remove();
+  document.body.insertAdjacentHTML('beforeend', '<div class="screen show"><div><h1>NO 3D</h1><p>This game needs WebGL, and the browser could not start it on this computer.</p><p class="dim"></p></div></div>');
+  document.querySelector('.screen .dim').textContent = error.message;
+  throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PALETTE.background);
+scene.fog = new THREE.Fog(PALETTE.background, 30, 70);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
+
+// Lit this way, a MeshStandardMaterial shows close to its PALETTE colour in dark and light themes alike.
+const _light = PALETTE.mode === 'light';
+scene.add(new THREE.HemisphereLight('#ffffff', PALETTE.background, _light ? 0.7 : 0.9));
+const sun = new THREE.DirectionalLight('#ffffff', _light ? 1.2 : 1.5);
+sun.position.set(6, 15, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 50 });
+scene.add(sun);
+
+// Aim the camera down at a width × depth area around target, tilted from the horizontal, and back it
+// off until all four corners of the area are inside the window with a margin. Call it from resized().
+function fitCamera(width, depth, { tilt = 0.9, target = [0, 0, 0], margin = 0.9 } = {}) {
+  const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => new THREE.Vector3(target[0] + x * width / 2, target[1], target[2] + z * depth / 2));
+  const place = distance => {
+    camera.position.set(target[0], target[1] + distance * Math.sin(tilt), target[2] + distance * Math.cos(tilt));
+    camera.lookAt(...target);
+    camera.updateMatrixWorld();
+  };
+  const fits = () => corners.every(corner => {
+    if (corner.clone().applyMatrix4(camera.matrixWorldInverse).z >= 0) return false;   // behind the camera
+    const p = corner.clone().project(camera);
+    return Math.abs(p.x) <= margin && Math.abs(p.y) <= margin;
+  });
+  let near = 0.5, far = 1000;
+  for (let i = 0; i < 40; i++) {
+    const distance = (near + far) / 2;
+    place(distance);
+    if (fits()) far = distance; else near = distance;
+  }
+  place(far);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (typeof resized === 'function') resized();
+});
+
+// Keys. isHeld() is what is down now. wasPressed() is what went down since it was last asked: once per
+// frame for the screens, and once per simulation step inside update(), so a press is never lost or doubled.
+const ACTIONS = {
+  left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
+  box:['KeyC','ShiftLeft','ShiftRight'], emp:['KeyE'], action: ['Space', 'Enter'], pause: ['Escape', 'KeyP'], leave: ['KeyQ'], mute: ['KeyM'], help: ['Slash'],
+};
+const _held = new Set(), _pressed = new Set(), _stepPressed = new Set();
+let _inStep = false;
+const isHeld = action => ACTIONS[action].some(code => _held.has(code));
+const wasPressed = action => ACTIONS[action].some(code => (_inStep ? _stepPressed : _pressed).has(code));
+addEventListener('keydown', event => {
+  if (Object.values(ACTIONS).flat().includes(event.code)) event.preventDefault();
+  const moving = ['left', 'right', 'up', 'down'].some(action => ACTIONS[action].includes(event.code));
+  if (!event.repeat || (KEY_REPEAT && moving)) { _pressed.add(event.code); _stepPressed.add(event.code); }
+  _held.add(event.code);
+  _unlockSound();
+});
+addEventListener('keyup', event => _held.delete(event.code));
+addEventListener('blur', () => _held.clear());
+
+// The mouse, for games that want it. pointer.x/y run -1..1 across the window; wasClicked(button) works
+// like wasPressed (0 left, 1 middle, 2 right); pick(objects) is the nearest hit under the pointer, or null.
+const pointer = new THREE.Vector2(), _clicks = new Set(), _stepClicks = new Set(), _raycaster = new THREE.Raycaster();
+const wasClicked = (button = 0) => (_inStep ? _stepClicks : _clicks).has(button);
+renderer.domElement.addEventListener('pointermove', event => pointer.set(event.clientX / innerWidth * 2 - 1, -(event.clientY / innerHeight) * 2 + 1));
+renderer.domElement.addEventListener('pointerdown', event => { _clicks.add(event.button); _stepClicks.add(event.button); _unlockSound(); });
+renderer.domElement.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('mousedown', event => { if (event.target.closest('button')) event.preventDefault(); });  // a clicked button must not keep focus for Space
+function pick(objects) {
+  _raycaster.setFromCamera(pointer, camera);
+  return _raycaster.intersectObjects(objects, true)[0] ?? null;
+}
+function pickPlane(y = 0) {
+  _raycaster.setFromCamera(pointer, camera);
+  return _raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -y), new THREE.Vector3());
+}
+
+// Sound, synthesized so the game stays one file. Browsers allow it only after a key press or click.
+let _audio = null, _muted = saved.get('muted', false);
+function _unlockSound() {
+  try { _audio ??= new AudioContext(); _audio.resume(); } catch {}
+}
+function sound(freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volume = 0.15) {
+  if (_muted || _audio?.state !== 'running') return;
+  const t = _audio.currentTime, osc = _audio.createOscillator(), gain = _audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(1, slideTo), t + seconds);
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  osc.connect(gain).connect(_audio.destination);
+  osc.start(t);
+  osc.stop(t + seconds);
+}
+// Noise for knocks, thuds, explosions and mechanical clicks: lower `tone` sounds duller.
+function noise(seconds = 0.15, volume = 0.2, tone = 2000) {
+  if (_muted || _audio?.state !== 'running') return;
+  const t = _audio.currentTime, buffer = _audio.createBuffer(1, Math.ceil(_audio.sampleRate * seconds), _audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const source = _audio.createBufferSource(), filter = _audio.createBiquadFilter(), gain = _audio.createGain();
+  source.buffer = buffer;
+  filter.type = 'lowpass';
+  filter.frequency.value = tone;
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  source.connect(filter).connect(gain).connect(_audio.destination);
+  source.start(t);
+}
+
+const $ = id => document.getElementById(id);
+let state = 'title', score = 0, best = saved.get('best', null), shake = 0;
+let _helpFrom = 'title';
+
+// =============================================================================
+// THE GAME — replace this whole section with your game, keeping its shape:
+//   build()            once, at load: meshes, materials, lights, anything reused
+//   reset()            before every round: put everything back to the start
+//   update(dt)         every fixed step while playing: input, movement, rules
+//   draw(dt, alpha)    optional, every frame in every state: animation and effects that change no rules
+//   resized()          optional, at load and when the window changes: fit the camera
+//   screenInput(code)  optional, keys on the title and end screens; return true to keep a key from starting
+//   score              what the HUD shows; set it as the game goes
+//   random()           use instead of Math.random(), so #seed=1 plays the same round every time
+//   endRound(won, { title, detail })   call when the round is lost (false) or won (true)
+// =============================================================================
+// A pixel-painted diorama and vault share a camera-facing display.
+const cv=document.createElement('canvas'), c=cv.getContext('2d'), art=document.createElement('canvas')
+const tex=new THREE.CanvasTexture(cv)
+tex.colorSpace=THREE.SRGBColorSpace
+tex.magFilter=tex.minFilter=THREE.NearestFilter
+tex.generateMipmaps=false
+const display=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:tex,fog:false}))
+const P=PALETTE, pi=Math.PI, tau=2*pi, sin=Math.sin, cos=Math.cos, round=Math.round
+function mix(a,b,f){return '#'+[1,3,5].map(i=>round(parseInt(a.slice(i,i+2),16)*(1-f)+parseInt(b.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('')}
+function tint(a,h,s,l){let t={};new THREE.Color(a).getHSL(t);return 'hsl('+ (h+(t.h*360-h)*.075)+' '+s+'% '+l+'%)'}
+const ink=mix(_light?P.foreground:P.background,'#000000',.73),snow=mix(P.foreground,'#ffffff',.92),
+mint=tint(P.cyan,164,97,62),red=tint(P.red,350,100,63),gold=tint(P.yellow,39,100,66),purple=tint(P.magenta,270,95,72),
+nav=tint(P.blue,232,53,13),steel=tint(P.blue,224,50,26),ice=tint(P.cyan,184,100,69),blue=tint(P.blue,220,72,51),grey=tint(P.blue,216,37,73)
+let g=c
+function rect(x,y,w,h,k){g.fillStyle=k;g.fillRect(round(x),round(y),round(w),round(h))}
+function poly(k,...p){
+ g.fillStyle=k;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()
+}
+function line(k,w,...p){g.beginPath();g.strokeStyle=k;g.lineWidth=w;for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()}
+function ring(x,y,r,k,w=2){g.beginPath();g.arc(x,y,r,0,tau);g.lineWidth=w;g.strokeStyle=k;g.stroke()}
+function label(s,x,y,size,k=snow,align='left'){g.textAlign=align;g.fillStyle=k;g.font='bold '+size+'px monospace';g.fillText(s,x,y)}
+function glow(k,r){g.shadowColor=k;g.shadowBlur=r}
+function cube(x,y,s){
+ g.save();g.translate(x,y);g.scale(s,s)
+ poly(ice,0,-10,9,-5,9,5,0,10,-9,5,-9,-5)
+ poly(blue,0,0,8,-4,8,4,0,9);poly(steel,0,0,-8,-4,-8,4,0,9)
+ line(mint,1.4,-9,-5,0,0,9,-5);line(mint,1.4,0,0,0,10)
+ poly(snow,-7,-5,0,-9,6,-5,0,-2);g.restore()
+}
+const glyphs={P:[126,127,99,99,127,126,96,96,96],H:[99,99,99,99,127,127,99,99,99],A:[62,127,99,99,127,127,99,99,99],N:[99,115,115,123,123,111,103,103,99],T:[127,127,28,28,28,28,28,28,28],O:[62,127,99,99,99,99,99,127,62],M:[99,119,127,127,107,99,99,99,99],E:[127,127,96,126,126,96,96,127,127],I:[15,15,6,6,6,6,6,15,15],S:[63,127,96,126,127,3,3,127,126],G:[62,127,96,96,111,103,99,127,62],R:[126,127,99,99,127,124,110,103,99],D:[124,126,103,99,99,99,103,126,124]}
+function logo(s,x,y,w,h,k){
+ for(let d of [3,0]){
+ let u=0
+ for(let ch of s){
+ let n=ch==='I'?4:7
+ if(ch===' '){u+=3;continue}
+ glyphs[ch].forEach((v,j)=>{for(let i=0;i<n;i++)if(v&(1<<(n-1-i)))rect(x+(u+i)*w+Math.floor((9-j)*.7),y+j*h+d,w+.3,h,d?steel:k)})
+ u+=n+1
+ }}
+}
+function paint(){
+ art.width=480;art.height=270;g=art.getContext('2d')
+ let grad=g.createLinearGradient(0,0,0,270)
+ ;[ink,nav,steel,tint(P.magenta,270,51,45),red,ink].forEach((v,i)=>grad.addColorStop(i/5,v))
+ rect(0,0,480,270,grad)
+ let seed=81;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ for(let i=0;i<220;i++)rect(rand()*480,rand()*140,rand()>.92?2:1,1,rand()>.6?grey:steel)
+ let sunset=g.createLinearGradient(0,21,0,154);sunset.addColorStop(0,gold);sunset.addColorStop(.6,red);sunset.addColorStop(1,purple)
+ glow(red,22);g.beginPath();g.arc(365,89,67,0,tau);g.fillStyle=sunset;g.fill();glow(ink,0)
+ for(let i=0;i<10;i++)rect(294,82+i*8,142,1+Math.floor(i/3),steel)
+ for(let i=0;i<28;i++)rect(rand()*480,45+rand()*105,10+rand()*60,1,rand()>.6?steel:nav)
+ for(let j=0;j<3;j++)for(let x=-4;x<480;){
+ let w=9+Math.floor(rand()*26),y=round(159+j*26-rand()*74),k=[steel,nav,ink][j]
+ rect(x,y,w,270-y,k);rect(x+3,y-5,w*.45,6,k);rect(x+5,y-19,1,19,k);rect(x+5,y-20,1,2,red)
+ rect(x,y,1,270-y,blue)
+ for(let a=x+3;a<x+w-2;a+=4)for(let b=y+4;b<235;b+=5)if(rand()<.44)rect(a,b,2,2,[blue,purple,red,steel,steel,ice][Math.floor(rand()*6)])
+ x+=w+2
+ }
+ grad=g.createLinearGradient(0,0,300,0);grad.addColorStop(0,ink);grad.addColorStop(.5,ink+'f2');grad.addColorStop(1,ink+'00');rect(0,0,300,270,grad)
+ // Rooftop, split scarf tails and crouched courier
+ rect(220,244,260,26,ink);rect(220,244,260,2,steel)
+ const shade=tint(P.red,338,75,33),rim=tint(P.cyan,187,85,46)
+ poly(shade,370,123,406,105,441,104,480,76,480,100,450,116,419,115,396,131)
+ poly(red,364,116,404,94,437,97,459,86,480,61,480,81,443,105,411,104,382,125)
+ poly(red,381,118,422,115,456,130,480,127,466,136,480,141,446,139,414,127,386,137)
+ poly(ink,323,149,365,116,391,120,422,153,435,196,466,220,475,244,370,244,342,215,309,242,265,242,276,230,293,222,283,181,298,167,329,179)
+ poly(steel,286,182,300,170,334,182,354,207,340,212,311,187,301,187,299,219)
+ line(rim,2,293,217,284,182,299,169,324,178)
+ poly(nav,314,193,340,216,313,235,298,235,317,213)
+ poly(steel,394,200,424,202,462,223,470,239,445,230,411,223,371,237,356,219)
+ poly(nav,345,157,378,128,391,130,416,155,428,193,397,193,384,178,367,190,344,185)
+ poly(steel,381,133,397,141,412,168,405,186,391,164,369,162)
+ line(red,2,393,130,419,155,433,196,465,219)
+ for(let i=0;i<4;i++)rect(374+i*11,193,9,7,steel)
+ // Hood and mask
+ poly(ink,307,101,312,78,334,58,364,55,385,68,393,96,384,119,354,140,324,127)
+ poly(steel,307,101,313,77,334,58,363,55,383,68,354,66,331,80)
+ poly(nav,328,81,354,66,383,68,391,96,381,115,352,133,362,98,344,87,314,101)
+ poly(blue,308,100,313,77,334,58,358,56,335,63,318,79)
+ line(ice,2,308,100,313,77,334,58,354,56)
+ line(red,2,364,56,385,69,393,96,387,111)
+ poly(steel,314,111,353,103,347,122,330,128)
+ poly(ink,317,115,345,110,332,126)
+ glow(mint,8);poly(mint,317,102,325,104,323,108,318,107);poly(mint,329,104,351,95,344,104,331,109);glow(ink,0)
+ poly(shade,320,123,343,127,383,108,396,123,367,146,335,138)
+ poly(red,320,121,343,125,384,107,389,114,351,134,331,131)
+ poly(red,340,136,367,135,389,120,378,134,361,142)
+ // Arm, gauntlet, open fingers
+ poly(ink,365,142,383,145,393,165,355,199,310,184,277,181,262,165,271,164,282,170,300,166,312,170,342,168)
+ poly(steel,348,161,366,142,382,147,385,157,373,154,353,176,342,172)
+ line(rim,2,347,161,365,142,378,144)
+ poly(nav,311,168,343,174,356,190,314,181)
+ poly(steel,267,165,281,170,301,165,312,170,308,178,279,177)
+ line(ice,2,263,164,280,171,301,165,311,168)
+ for(let i=0;i<3;i++)line(mint,2,316+i*5,170,313+i*5,178)
+ glow(mint,12);cube(282,141,1.45);glow(ink,0)
+ for(let i=0;i<26;i++)rect(260+rand()*43,116+rand()*47,1,1,mint)
+ g=c
+}
+const maze=[
+'#######################',
+'#.....#.........#.....#',
+'#.###.#.###.###.#.###.#',
+'#...#.....#.#.....#...#',
+'###.#.###.#.#.###.#.###',
+'#.....#.........#.....#',
+'#.###.#.###.###.#.###.#',
+'#.....#.........#.....#',
+'###.#.###.#.#.###.#.###',
+'#...#.....#.#.....#...#',
+'#.###.#.###.###.#.###.#',
+'#.....#.........#.....#',
+'#######################']
+const wall=(x,y)=>maze[round(y)]?.[round(x)]!=='.', dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const point=([x,y])=>({x,y}),exit={x:21,y:1}
+let p,guards,cams,lasers,cores,cans,coin,alarm,exposure,hp,emp,ammo,cool,hide,inv,time,msg,ttl,fx,anim=0,aim=null
+let pad=false,last=[],index=-1,stick=[0,0]
+function press(code){window.dispatchEvent(new KeyboardEvent('keydown',{code}));window.dispatchEvent(new KeyboardEvent('keyup',{code}))}
+function poll(){
+ const pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)
+ const a=pads.find(a=>a.buttons.some(b=>b.pressed)||a.axes.some(v=>Math.abs(v)>.35))||pads.find(a=>a.index===index)||pads[0]
+ if((a?.index??-1)!==index){
+ if(index>=0&&state==='playing')press('Escape')
+ last=[];index=a?.index??-1;stick=[0,0];aim=null;pad=!!a
+ }
+ if(!a)return
+ const b=a.buttons.map(v=>v.pressed||v.value>.5),axis=i=>Math.abs(a.axes[i])>.22?a.axes[i]:0
+ stick=[(+b[15]||0)-(+b[14]||0)||axis(0),(+b[13]||0)-(+b[12]||0)||axis(1)]
+ aim=axis(2)||axis(3)?Math.atan2(axis(3),axis(2)):null
+ for(const [i,key] of ['Space',state==='playing'?null:'Escape','KeyE','Slash','KeyM','KeyE',null,'Space',state==='paused'?'KeyQ':'Escape',state==='playing'||state==='paused'?'Escape':'Space'].entries())if(key&&b[i]&&!last[i])press(key)
+ last=b
+}
+addEventListener('blur',()=>{if(state==='playing')press('Escape')})
+function build(){
+ renderer.domElement.addEventListener('pointerdown',e=>{
+   const scale=Math.min(innerWidth/480,innerHeight/270)
+   const x=(e.clientX-innerWidth/2)/scale+240,y=(e.clientY-innerHeight/2)/scale+135
+   if(state==='title'&&x<125&&y>211&&y<237){e.stopImmediatePropagation();press('Slash')}
+   else if(state==='help'){e.stopImmediatePropagation();press('Slash')}
+   else if(state==='playing'){
+     const s=Math.min(innerWidth/1000,innerHeight/660)
+     if(e.clientX>innerWidth/2+390*s&&e.clientY>innerHeight/2+270*s)press('Slash')
+     else if(e.button===0){p.a=Math.atan2((e.clientY-innerHeight/2)/s+330-Y(p.y),(e.clientX-innerWidth/2)/s+500-X(p.x));press('Space')}
+   }
+ },true)
+ paint();scene.add(display);camera.position.set(0,0,1);camera.lookAt(0,0,0)
+ scene.background=new THREE.Color(ink)
+}
+function resized(){
+ const h=Math.tan(camera.fov*pi/360)
+ display.scale.set(h*camera.aspect,h,1)
+ cv.width=Math.max(960,Math.min(2000,innerWidth*devicePixelRatio));cv.height=round(cv.width/camera.aspect)
+ tex.dispose()
+}
+function reset(){
+ p={x:1,y:11,a:0}
+ guards=[[[1,1],[5,1],[5,5],[1,5]],[[9,7],[15,7],[15,5],[7,5]],[[17,3],[21,3],[21,1],[17,1]],[[19,11],[17,11],[17,7],[21,7]]].map((route,i)=>({...point(route[0]),route:route.map(point),goal:1,a:i===3?pi:0,stun:0,mode:"patrol",path:[],until:0,dest:null}))
+ cams=[[11,1,pi/2],[1,7,0],[21,5,pi],[11,11,-pi/2]].map(([x,y,a])=>({x,y,a,base:a,cam:true}))
+ lasers=[[5,3],[11,6],[17,9],[19,5]].map(([x,y],i)=>({x,y,vertical:i===3,on:false}))
+ cores=[[1,1],[9,1],[15,1],[3,3],[13,3],[19,3],[5,5],[11,5],[17,5],[3,7],[9,7],[15,7],[21,7],[7,9],[13,9],[19,9],[5,11],[15,11],[21,11]].map(point)
+ cans=[[1,9],[7,1],[15,3],[17,11]].map(point)
+ stride=beat=0;notes=[];opened=-1;glimpse=false;hp=3;ammo=1;coin=null;hide=false;fx=[];alarm=exposure=emp=cool=inv=time=score=ttl=0;msg=''
+}
+// Cross grid boundaries exactly. Detection, coin throws and polygon edges use the same ray.
+function trace(o,a,r){
+ const dx=cos(a),dy=sin(a),sx=Math.sign(dx),sy=Math.sign(dy)
+ let x=round(o.x),y=round(o.y)
+ const stepX=1/Math.abs(dx),stepY=1/Math.abs(dy)
+ let tx=dx?(x+sx*.5-o.x)/dx:Infinity,ty=dy?(y+sy*.5-o.y)/dy:Infinity
+ while(Math.min(tx,ty)<r){
+   if(tx<ty){x+=sx;if(wall(x,y))return tx;tx+=stepX}
+   else{y+=sy;if(wall(x,y))return ty;ty+=stepY}
+ }
+ return r
+}
+const spread=o=>o.cam?.49:.59, reach=o=>o.cam?4.7:4.1
+function sees(o){
+ const a=Math.atan2(p.y-o.y,p.x-o.x),d=dist(p,o)
+ return cos(a-o.a)>cos(spread(o))&&d<reach(o)&&trace(o,a,d)>=d
+}
+// Schedule short motifs in simulation time so pause and restart stop the sequence.
+let stride,beat,notes,opened,glimpse
+function motif(pitches,gap,length,type,volume){
+ pitches.forEach((hz,i)=>notes.push({at:time+i*gap,hz,length,type,volume}))
+}
+function audioTick(dt){
+ for(let i=notes.length-1;i>=0;i--){
+   const n=notes[i]
+   if(time>=n.at){sound(n.hz,n.length,n.type,n.hz,n.volume);notes.splice(i,1)}
+ }
+ if(alarm&&!emp){
+   beat-=dt
+   if(beat<=0){sound(96,.21,'sine',48,.105);beat=.47}
+ }else beat=0
+}
+function footfall(distance){
+ stride+=distance
+ if(stride>=.94){
+   stride-=.94
+   noise(.066,.043,740)
+   sound(116,.084,'sine',53,.052)
+ }
+}
+function overdrive(){
+ noise(.23,.16,1700)
+ sound(196,.83,'sine',32,.43)
+ sound(294,.51,'triangle',49,.16)
+ motif([1320,880,440],.047,.1,'sine',.065)
+}
+function notice(s){msg=s;ttl=1.55}
+function burst(o,k){
+ for(let i=0;i<14;i++){let a=random()*tau,v=random()*2.6;fx.push({x:o.x,y:o.y,vx:v*cos(a),vy:v*sin(a),t:.42,k})}
+}
+const dirs=[[1,0],[0,1],[-1,0],[0,-1]]
+// Cache the actual route for both movement and the investigation trail.
+function route(start,end){
+ const q=[{x:start.x,y:start.y}],visited=new Set([start.y*23+start.x])
+ for(let i=0;i<q.length;i++){
+   let node=q[i]
+   if(node.x===end.x&&node.y===end.y){
+     const path=[]
+     while(node.prev){path.push({x:node.x,y:node.y});node=node.prev}
+     return path.reverse()
+   }
+   for(const [dx,dy] of dirs){
+     const x=node.x+dx,y=node.y+dy,id=y*23+x
+     if(!wall(x,y)&&!visited.has(id)){visited.add(id);q.push({x,y,prev:node})}
+   }
+ }
+ return []
+}
+function direct(o,mode,goal,duration=0){
+ const dest={x:round(goal.x),y:round(goal.y)}
+ o.until=time+duration
+ if(o.mode===mode&&o.dest&&dist(o.dest,dest)===0)return
+ o.mode=mode;o.dest=dest
+ const here={x:round(o.x),y:round(o.y)}
+ o.path=route(here,dest)
+ // A turn mid-corridor must pass through a tile centre, without cutting a corner.
+ if(dist(o,here)>.001&&(!o.path.length||dist(o,o.path[0])>=1))o.path.unshift(here)
+ o.look=o.a
+}
+function resumePatrol(o){direct(o,'patrol',o.route[o.goal])}
+function investigate(o,goal,seconds){
+ if(o.stun<=0&&o.mode!=='pursuit')direct(o,'search',goal,seconds)
+}
+function moveGuard(o,dt){
+ if(o.mode==='pursuit'&&!alarm)direct(o,'search',o.dest,2.4)
+ if(o.mode==='search'&&time>=o.until)resumePatrol(o)
+ if(o.mode==='patrol'&&!o.path.length){
+   if(dist(o,o.route[o.goal])<.01)o.goal=(o.goal+1)%o.route.length
+   resumePatrol(o)
+ }
+ const next=o.path[0]
+ const angle=next?Math.atan2(next.y-o.y,next.x-o.x):o.look+sin((time-o.until)*3)*1.28
+ o.a+=Math.atan2(sin(angle-o.a),cos(angle-o.a))*Math.min(1,dt*9)
+ if(!next)return
+ const speed=o.mode==='pursuit'?3.52:o.mode==='search'?2.65:1.38+(19-cores.length)*.03
+ const step=speed*dt
+ if(dist(o,next)<=step){o.x=next.x;o.y=next.y;o.path.shift();o.look=angle}
+ else{o.x+=step*cos(angle);o.y+=step*sin(angle)}
+}
+function detect(trip,dt){
+ const eyes=inv||emp||hide?[]:[...guards,...cams].filter(o=>!(o.stun>0)&&sees(o))
+ const seen=eyes.length>0
+ if(seen&&!alarm){
+   if(!glimpse)motif([880,1175],.085,.11,'triangle',.12)
+   for(const eye of eyes){
+     const responder=eye.cam?guards.filter(o=>o.stun<=0).sort((a,b)=>dist(a,p)-dist(b,p))[0]:eye
+     if(responder)investigate(responder,p,3.6)
+   }
+ }
+ glimpse=seen
+ exposure=Math.max(0,Math.min(1,exposure+dt*(seen?1.65:-1.15)))
+ if(!inv&&!emp&&(trip||(seen&&(alarm||exposure>=1)))){
+   if(!alarm)motif([1047,1568,1047,1568],.092,.099,'square',.069)
+   alarm=4.2
+   for(const o of guards)if(o.stun<=0)direct(o,'pursuit',p)
+ }
+}
+function update(dt){
+ time+=dt;ttl-=dt;audioTick(dt)
+ const prevX=p.x,prevY=p.y
+ ;[cool,inv,alarm,emp]=[cool,inv,alarm,emp].map(t=>Math.max(0,t-dt))
+ let x=+isHeld('right')-isHeld('left')||stick[0],y=+isHeld('down')-isHeld('up')||stick[1],v=Math.hypot(x,y)
+ hide=(isHeld('box')||last[1]||last[6])&&!alarm&&!emp
+ if(v&&!hide){
+ p.a=Math.atan2(y,x)
+ let speed=(emp?5.9:4.35)*dt/Math.max(1,v)
+ for(let k of ['x','y']){
+ let delta=(k==='x'?x:y)*speed
+ if(!delta)continue
+ let n=p[k]+delta,edge=n+Math.sign(delta)*.24,other=k==='x'?'y':'x'
+ let clear=t=>k==='x'?!wall(edge,t):!wall(t,edge)
+ if(clear(p[other]-.24)&&clear(p[other]+.24))p[k]=n
+ else if(!(x&&y)&&clear(round(p[other])))p[other]+=Math.sign(round(p[other])-p[other])*Math.min(speed,Math.abs(round(p[other])-p[other]))
+ }}
+ p.moving=p.x!==prevX||p.y!==prevY;footfall(Math.hypot(p.x-prevX,p.y-prevY))
+ if(aim!==null)p.a=aim
+ if(wasPressed('action')&&!cool&&!hide){
+ let d=Math.max(0,trace(p,p.a,4.7)-.18)
+ coin={x:p.x+cos(p.a)*d,y:p.y+sin(p.a)*d,t:3.6};cool=5
+ motif([1760,2637,2093],.056,.19,'sine',.14)
+ let count=0
+ for(const o of guards)if(dist(o,coin)<7&&o.stun<=0&&o.mode!=='pursuit'){
+   investigate(o,coin,4.6);count++
+ }
+ notice(count?'LURED  /  '+count:'NO RESPONSE')
+ }
+ if(coin&&(coin.t-=dt)<=0)coin=null
+ if(wasPressed('emp')&&ammo&&!emp){
+ ammo--;emp=6;alarm=exposure=0;hide=false;burst(p,mint);notes=[];overdrive();for(const o of guards)resumePatrol(o);notice('OVERDRIVE  /  RAM GUARDS')
+ }
+ for(let items of [cores,cans])for(let i=items.length-1;i>=0;i--)if(dist(p,items[i])<.48){
+ let core=items===cores;burst(items[i],core?ice:gold);items.splice(i,1)
+ if(!core){ammo++;notice('EMP +1')}
+ score+=core?100:50
+ if(core){
+   const root=[523,659,784,988][(18-cores.length)%4]
+   motif([root,root*1.5,root*2],.045,.18,'sine',.15)
+   if(!cores.length){opened=time;notice('EXIT UNLOCKED');motif([392,523,659,784],.105,.36,'triangle',.14)}
+ }else sound(440,.22,'triangle',1600)
+ }
+ let trip=false
+ cams.forEach((o,i)=>{o.a=o.base+sin(time*1.3+i*2)*1.45})
+ lasers.forEach((o,i)=>{
+ let t=(time+i*1.3)%4.4;o.on=t<2.55&&!emp;o.warn=t>3.8&&!emp
+ if(o.on&&Math.abs(p.x-o.x)<(o.vertical?.15:.59)&&Math.abs(p.y-o.y)<(o.vertical?.59:.15))trip=true
+ })
+ for(let o of guards){
+ if((o.stun-=dt)>0)continue
+ moveGuard(o,dt)
+ if(dist(o,p)<.59&&!inv){
+ if(emp){o.stun=7;score+=250;burst(o,mint);noise(.2);sound(360,.2,'square',65);shake=.024;continue}
+ hp--;burst(p,red);noise(.48,.32,650);shake=.065
+ if(!hp)return endRound(false,{title:'CAPTURED',detail:(19-cores.length)+' / 19 cores secured · '+score+' points'})
+ p={x:1,y:11,a:0};inv=3;alarm=exposure=0;for(const guard of guards)resumePatrol(guard);notice('HIT  /  REINSERTED')
+ }}
+ detect(trip,dt)
+ if(!cores.length&&dist(p,exit)<.55){
+ score+=hp*500+Math.max(0,1800-Math.floor(time)*10);sound(440,.8,'triangle',1760);sound(660,.7,'sine',1320)
+ endRound(true,{title:'HEIST COMPLETE',detail:'19 cores extracted · '+Math.floor(time)+'s · '+score+' points'})
+ }
+}
+function splash(){
+ g.drawImage(art,0,0)
+ // Bitmap lettering, drawn on the same pixel grid as the skyline
+ g.drawImage(wordmark,0,0)
+ g.save();g.scale(.25,.25)
+ label('S T E A L T H   /   A R C A D E',198,212,25,grey)
+ for(let i=0;i<3;i++)poly(red,120+i*17,212,132+i*17,185,144+i*17,185,132+i*17,212)
+ label('Steal every data-core. Reach the exit.',122,630,33,snow)
+ rect(120,714,666,110,steel);rect(120,703,666,110,mint)
+ poly(ink,161,735,161,781,197,758)
+ label('START HEIST',228,774,46,ink)
+ rect(622,729,135,58,ink);label(pad?'A':'SPACE',690,768,31,mint,'center')
+ label(pad?'[ Y ]  FIELD GUIDE':'[ ? ]  FIELD GUIDE',122,899,29,grey)
+ label('BEST  '+String(best||0).padStart(6,'0'),784,899,29,grey,'right')
+ g.restore()
+ for(let i=0;i<25;i++){let x=246+(i*67)%230,y=245-((i*37+anim*9)%230);g.globalAlpha=.5+.45*sin(i+anim*2);rect(x,y,1,2,i%3?mint:red)}
+ g.globalAlpha=1
+}
+const wordmark=document.createElement('canvas');wordmark.width=480;wordmark.height=270;g=wordmark.getContext('2d')
+logo('PHANTOM',30,67,4,3.6,snow);logo('HEIST GRID',29,105,3,4,mint);g=c
+const X=x=>60+x*40,Y=y=>90+y*40
+// Cast immediately to both sides of each exposed wall corner. This preserves
+// sharp discontinuities where the beam passes a doorway.
+const corners=[]
+for(let y=.5;y<12;y++)for(let x=.5;x<22;x++){
+ const n=dirs.reduce((count,[a,b])=>count+Number(wall(x+(a+b)*.5,y+(a-b)*.5)),0)
+ if(n===1||n===3)corners.push({x,y})
+}
+const yellow=tint(P.yellow,50,100,60), patrol=tint(P.orange,21,99,65)
+function cone(o){
+ const k=o.cam?purple:o.mode==='search'?yellow:o.mode==='pursuit'?red:patrol
+ const r=reach(o),f=spread(o),x=X(o.x),y=Y(o.y),angles=[]
+ for(let i=0;i<=20;i++)angles.push(-f+2*f*i/20)
+ for(const point of corners){
+   if(dist(o,point)>r)continue
+   const a=Math.atan2(point.y-o.y,point.x-o.x)-o.a,offset=Math.atan2(sin(a),cos(a))
+   if(Math.abs(offset)<f-.00001)angles.push(offset-.00001,offset+.00001)
+ }
+ angles.sort((a,b)=>a-b)
+ g.save();g.beginPath();g.moveTo(x,y)
+ for(const offset of angles){
+   const a=o.a+offset,d=40*trace(o,a,r)
+   g.lineTo(x+d*cos(a),y+d*sin(a))
+ }
+ g.closePath();g.lineJoin='round';g.lineWidth=1.5
+ g.fillStyle=g.strokeStyle=k
+ g.globalAlpha=o.mode==='pursuit'?.4:.26;g.fill()
+ g.globalAlpha=.9;g.stroke()
+ g.restore()
+}
+function trail(o){
+ if(o.mode!=='search'||o.stun>0)return
+ g.save()
+ g.beginPath();g.moveTo(X(o.x),Y(o.y))
+ for(const node of o.path)g.lineTo(X(node.x),Y(node.y))
+ g.lineJoin='round';g.lineWidth=5;g.strokeStyle=ink;g.globalAlpha=.72;g.stroke()
+ g.setLineDash([6,7]);g.lineDashOffset=-time*28;g.lineWidth=2.5;g.strokeStyle=yellow;g.globalAlpha=1;g.stroke()
+ g.restore()
+ if(o.path.length)ring(X(o.dest.x),Y(o.dest.y),10+sin(time*6)*2,yellow,1.5)
+}
+function lure(){
+ const x=X(coin.x),y=Y(coin.y),age=3.6-coin.t
+ g.save()
+ for(let i=0;i<3;i++){
+   const t=(age%1.2-i*.12)/.65
+   if(t>=0&&t<1){
+     g.globalAlpha=(1-t)*.9
+     ring(x,y,8+64*(1-(1-t)**2),yellow,3-2*t)
+   }
+ }
+ g.globalAlpha=1;glow(yellow,8)
+ ring(x,y,6,yellow,4);glow(ink,0);rect(x-1,y-4,2,8,snow)
+ g.restore()
+}
+function gate(){
+ const x=X(exit.x),y=Y(exit.y),locked=cores.length>0,k=locked?grey:mint
+ const open=locked?0:Math.min(1,(time-opened)*3)
+ g.save();g.translate(x,y)
+ rect(-23,-55,46,29,ink);rect(-21,-53,42,25,steel)
+ label('EXIT',0,-35,15,k,'center')
+ rect(-19,-20,38,40,ink)
+ if(!locked){glow(mint,9+sin(time*5)*4)}
+ for(const side of [-1,1]){
+   rect(side*17-2,-20,4,38,k)
+   rect(side*12-6,-20,12,3,k)
+   rect(side*12-6,15,12,3,k)
+   const width=round(14*(1-open))
+   rect(side<0?-15:15-width,-16,width,30,steel)
+ }
+ if(locked){
+   ring(0,-4,5,k,3);rect(-8,-3,16,12,k);rect(-1,0,3,6,ink)
+ }else{
+   for(const dy of [-3,6]){
+     const h=dy-sin(time*6)*2
+     line(mint,3,-9,h+3,0,h-4,9,h+3)
+   }
+ }
+ g.restore()
+}
+function sprite(o,hero){
+ let x=X(o.x),y=Y(o.y),k=hero?mint:o.stun>0?grey:o.mode==="search"?yellow:o.mode==="pursuit"?red:patrol
+ g.save();g.translate(round(x),round(y))
+ if(hero&&hide){
+ rect(-15,-14,30,29,gold);rect(-13,-8,26,20,ink);rect(-12,-7,24,17,P.orange);rect(-4,-14,8,12,snow);rect(-6,2,12,4,ink)
+ }else{
+ if(hero){glow(mint,10);ring(0,0,19,mint,2);glow(ink,0)}
+ if(o.stun>0)g.rotate(pi/2)
+ let walk=(hero?hide||!p.moving:o.stun>0||!o.path.length)?0:round(sin(time*18)*2)
+ rect(-10,8,7,9+walk,k);rect(3,8,7,9-walk,k)
+ rect(-15,-2,30,12,ink);rect(-14,0,5,8,k);rect(9,0,5,8,k)
+ rect(-9,-1,18,14,nav);rect(-7,5,14,4,hero?red:k)
+ if(hero)poly(red,-6,4,-24,9+walk,-16,3+walk,-23,0,-7,0)
+ rect(-10,-14,20,17,k);rect(-13,-10,26,12,k);rect(-8,-17,16,4,k)
+ rect(-10,-8,20,10,ink);rect(-7,-5,14,3,hero?mint:gold)
+ rect(-6,-15,10,2,snow)
+ g.rotate(o.a);poly(k,24,0,18,-5,18,5);g.rotate(-o.a)
+ }
+ g.restore()
+ if(!hero&&(o.stun>0||o.mode!=='patrol')){
+   const icon=o.stun>0?'Z':o.mode==='search'?'?':'!'
+   rect(x-12,y-46,24,26,ink);rect(x-10,y-44,20,22,k)
+   poly(k,x-5,y-22,x+5,y-22,x,y-17)
+   label(icon,x,y-26,20,ink,'center')
+ }
+}
+function playfield(dt){
+ rect(0,0,1000,660,ink)
+ label('PHANTOM',26,39,25,snow);label('HEIST GRID',145,39,25,mint)
+ label('CORES  '+String(19-cores.length).padStart(2,'0')+'/19',368,39,22,ice)
+ label('SCORE  '+String(score).padStart(6,'0'),610,39,22,snow)
+ for(let i=0;i<3;i++){let x=870+36*i,k=i<hp?red:steel;poly(k,x,25,x+5,20,x+11,20,x+14,24,x+18,20,x+24,20,x+28,25,x+28,31,x+14,44,x,31)}
+ for(let y=0;y<13;y++)for(let x=0;x<23;x++){
+ let a=X(x)-20,b=Y(y)-20
+ if(wall(x,y)){
+ rect(a,b,40,40,steel);rect(a+2,b+2,36,33,nav);rect(a+4,b+4,32,3,steel)
+ if(!wall(x,y-1))rect(a,b,40,2,blue)
+ if(!wall(x,y+1))rect(a,b+36,40,4,blue)
+ if(!wall(x-1,y))rect(a,b,2,40,blue)
+ if(!wall(x+1,y))rect(a+38,b,2,40,blue)
+ if((x+y*3)%5===0)for(let i=0;i<3;i++)rect(a+11,b+12+i*5,18,2,steel)
+ if((y===0||y===12)&&x%4===1)rect(a+8,b+17,24,4,ice)
+ }else{rect(a,b,39,39,nav);rect(a+19,b+19,2,2,steel)}
+ }
+ gate()
+ for(let o of [...guards,...cams])if(!emp&&!(o.stun>0))cone(o)
+ guards.forEach(trail)
+ for(let o of lasers){
+ g.save();g.translate(X(o.x),Y(o.y));if(o.vertical)g.rotate(pi/2)
+ let k=o.on?red:o.warn&&sin(time*28)>0?gold:grey
+ for(let x of [-20,14])rect(x,-7,6,14,k)
+ if(o.on){glow(red,9);rect(-20,-3,40,6,red);rect(-20,-1,40,2,snow);glow(ink,0)}
+ else for(let i=-12;i<=12;i+=6)rect(i,0,3,1,k)
+ g.restore()
+ }
+ for(let o of cores){glow(ice,7);cube(X(o.x),Y(o.y)+sin(anim*3+o.x)*1.8,1);glow(ink,0)}
+ for(let o of cans){
+ let x=X(o.x),y=Y(o.y);glow(gold,6);rect(x-8,y-11,16,22,gold);glow(ink,0);rect(x-6,y-8,12,16,ink);rect(x-4,y-14,8,3,snow)
+ poly(gold,x+3,y-8,x-5,y+1,x,y+1,x-3,y+8,x+6,y-2,x+1,y-2)
+ }
+ for(let o of cams){
+ g.save();g.translate(X(o.x),Y(o.y));g.rotate(o.a)
+ rect(-12,-9,21,18,purple);rect(-9,-6,17,12,nav);rect(8,-5,7,10,snow);rect(13,-7,3,14,purple);g.restore()
+ }
+ if(coin)lure()
+ guards.forEach(o=>sprite(o,false))
+ if(emp)ring(X(p.x),Y(p.y),25+sin(time*9)*4,ice,3)
+ if(!inv||sin(anim*30)>-.5)sprite(p,true)
+ if(exposure>0&&!alarm){rect(X(p.x)-18,Y(p.y)-27,36,4,ink);rect(X(p.x)-18,Y(p.y)-27,36*exposure,4,exposure>.78?red:yellow)}
+ for(let o of fx){o.t-=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;rect(X(o.x),Y(o.y),o.t*11,o.t*11,o.k)}
+ fx=fx.filter(o=>o.t>0)
+ label((pad?'[A]':'[SPACE]')+' COIN'+(cool?' '+cool.toFixed(1):''),32,631,18,cool?grey:gold)
+ label((pad?'[B]':'[C]')+' BOX',241,631,18,snow)
+ label((pad?'[X]':'[E]')+' EMP ×'+ammo,370,631,18,ammo?gold:grey)
+ const searching=guards.some(o=>o.mode==='search'&&o.stun<=0)
+ const status=alarm?'! PURSUIT  '+alarm.toFixed(1):emp?'OVERDRIVE  '+emp.toFixed(1):hide?'HIDDEN':exposure?'? EXPOSED':ttl>0?msg:!cores.length?'REACH EXIT':searching?'? INVESTIGATING':'UNDETECTED'
+ label(status,730,631,18,alarm?red:emp||hide?mint:exposure||searching?yellow:mint,'center')
+ label(pad?'Y HELP':'? HELP',968,631,17,grey,'right')
+}
+function draw(dt){
+ poll();if(state==='paused'||state==='help')dt=0;anim+=dt
+ let title=state==='title'||state==='help'&&_helpFrom==='title'
+ let w=title?480:1000,h=title?270:660,s=Math.min(cv.width/w,cv.height/h)
+ g.setTransform(1,0,0,1,0,0);rect(0,0,cv.width,cv.height,ink)
+ g.imageSmoothingEnabled=false;g.setTransform(s,0,0,s,(cv.width-w*s)/2,(cv.height-h*s)/2)
+ if(title)splash();else playfield(dt)
+ tex.needsUpdate=true
+}
+
+// =============================================================================
+// THE FRAME, PART TWO: screens, rounds and the loop. Keep it.
+// =============================================================================
+$('best').textContent = best === null ? '—' : formatScore(best);
+
+function show(next) {
+  state = next;
+  for (const id of ['title', 'paused', 'over', 'help']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
+}
+
+function startRound() {
+  reset();
+  _stepPressed.clear();               // the key that started the round is not its first move
+  _stepClicks.clear();
+  show('playing');
+  sound(440, 0.12, 'square', 880);
+}
+
+function endRound(won, { title, detail } = {}) {
+  if (state !== 'playing') return;
+  // A first round that scored nothing sets no best worth cheering.
+  const isBest = BEST_IS === 'lower' ? won && (best === null || score < best) : score > (best ?? 0);
+  if (isBest) { best = score; saved.set('best', best); $('best').textContent = formatScore(best); }
+  $('over-title').textContent = title ?? (won ? 'YOU WIN' : 'GAME OVER');
+  $('over-detail').textContent = detail ?? `Score ${formatScore(score)}`;
+  $('over-best').textContent = isBest ? 'New best!' : '';
+  show(won ? 'won' : 'over');
+}
+
+for (const line of document.querySelectorAll('.leave')) line.hidden = history.length <= 1;
+
+// The loop: keys → fixed-step simulation → draw → render. Game rules never run in draw.
+const STEP = 1 / 120, _clock = new THREE.Clock();
+let _accumulator = 0;
+
+function frame() {
+  const dt = Math.min(_clock.getDelta(), 0.1);       // a hidden window must not leap ahead
+
+  if (wasPressed('mute')) { _muted = !_muted; saved.set('muted', _muted); }
+  if (state === 'help') {
+    if (_pressed.size) { _stepPressed.clear(); show(_helpFrom); }
+  } else if (wasPressed('help')) {
+    _helpFrom = state;
+    show('help');
+  } else if ((state === 'title' || state === 'over' || state === 'won') && wasPressed('pause') && history.length > 1) {
+    history.back();                                      // back to Game Vibes, which opened the game
+  } else if (state === 'title' || state === 'over' || state === 'won') {
+    const kept = typeof screenInput === 'function' && [..._pressed].some(code => screenInput(code));
+    if (!kept && (wasPressed('action') || wasClicked(0))) startRound();
+  } else if (state === 'paused') {
+    if (wasPressed('pause')) { _stepPressed.clear(); show('playing'); }
+    else if (wasPressed('leave') && history.length > 1) history.back();   // back to Game Vibes, mid-round
+  } else if (wasPressed('pause')) {
+    show('paused');
+  } else {
+    _accumulator += dt;
+    for (let steps = 0; _accumulator >= STEP && steps < 12 && state === 'playing'; steps++) {
+      _inStep = true;
+      update(STEP);
+      _inStep = false;
+      _stepPressed.clear();
+      _stepClicks.clear();
+      _accumulator -= STEP;
+    }
+  }
+  if (state !== 'playing') { _accumulator = 0; _stepPressed.clear(); _stepClicks.clear(); }
+  _pressed.clear();
+  _clicks.clear();
+
+  if (typeof draw === 'function') draw(dt, _accumulator / STEP);
+  $('score').textContent = formatScore(score);
+  shake = Math.max(0, shake - dt);
+  const shakeX = (Math.random() - 0.5) * shake, shakeY = (Math.random() - 0.5) * shake;
+  camera.position.x += shakeX;
+  camera.position.y += shakeY;
+  renderer.render(scene, camera);
+  camera.position.x -= shakeX;
+  camera.position.y -= shakeY;
+}
+
+build();
+if (typeof resized === 'function') resized();
+reset();
+renderer.setAnimationLoop(frame);
+</script>
+</body>
+</html>

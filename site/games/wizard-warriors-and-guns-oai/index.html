@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizard, Warriors, and Guns</title>
+<meta name="description" content="Storm three haunted strongholds with a rune-powered rifle.">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace; }
+  canvas { display: block; }
+  #hud { position: fixed; inset: 16px 20px auto 20px; display: flex; justify-content: space-between; font-size: 20px; pointer-events: none; }
+  .screen { position: fixed; inset: 0; display: none; place-items: center; text-align: center; pointer-events: none; background: color-mix(in srgb, var(--background) 45%, transparent); }
+  .screen.show { display: grid; }
+  .screen > div { padding: 28px 44px; border-radius: 14px; background: color-mix(in srgb, var(--background) 88%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); }
+  .screen button, .screen [data-click] { pointer-events: auto; }
+  .screen h1 { margin: 0 0 16px; font-size: 64px; letter-spacing: 4px; color: var(--accent); }
+  .screen p { margin: 8px 0; font-size: 18px; }
+  .key { color: var(--accent); }
+  .dim { color: color-mix(in srgb, var(--foreground) 55%, var(--background)); }
+  #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 18px; text-align: left; }
+
+body{background:var(--ink);display:grid;place-items:center}
+canvas{image-rendering:pixelated;width:min(100vw,177.778vh);height:auto}
+#hud{display:none}
+.screen{color:var(--ivory);background:transparent;font-weight:bold}
+.screen>div{background:var(--ink);border:2px solid var(--gold);border-radius:3px;padding:3vmin}
+.screen h1{font:900 7vmin Georgia,serif;color:var(--gold)}
+.screen p,#help table{font-size:2.5vmin}
+.key,.dim{color:var(--gold)}
+#title{place-items:center start;width:min(100vw,177.778vh);height:min(100vh,56.25vw);margin:auto;background:linear-gradient(90deg,var(--ink),transparent 72%);font-size:min(1vw,1.778vh)}
+#title>div{background:none;border:none;padding:0 0 3em 7em;text-align:left;text-shadow:0 2px var(--ink)}
+#title small{color:var(--gold);font-size:1.15em;letter-spacing:.32em}
+#title h1{font:900 7.35em/.87 Georgia,serif;letter-spacing:-.055em;text-transform:uppercase;margin:.2em 0;color:var(--ivory);text-shadow:0 .045em var(--bronze),0 .09em var(--ink)}
+#title i{color:var(--gold)}
+#title p{font-size:1.44em;margin:1.25em 0}
+#title strong{display:inline-block;background:var(--gold);color:var(--ink);padding:.7em 1.5em;box-shadow:0 .25em var(--bronze);font-size:1.55em;letter-spacing:.09em;text-shadow:none}
+#title .guide{font-size:1.24em}
+</style>
+<!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
+     three.min.js beside the games, since a page opened from a file can load a
+     script next to it but not a module. -->
+<script src="../three.min.js"></script>
+</head>
+<body>
+<div id="hud"><span id="score">0</span><span class="dim">BEST <span id="best">—</span></span></div>
+
+<div id="title" class="screen show"><div>
+  <small>◆ &nbsp; THE IRON GRIMOIRE &nbsp; ◆</small>
+  <h1>Wizard,<br>Warriors,<br><i>and Guns</i></h1>
+  <p>Climb the keep. Slay the iron dragon.</p>
+  <strong id="start">SPACE &nbsp; / &nbsp; PAD A &nbsp; · &nbsp; START</strong>
+  <p class="guide">Z jump &nbsp; X fire &nbsp; C magic &nbsp; ? controls</p>
+</div></div>
+
+<div id="paused" class="screen"><div>
+  <h1>PAUSED</h1>
+  <p>Esc / Start to resume · ? for controls</p>
+  <p class="leave">Press <span class="key">Q</span> to go back to Game Vibes</p>
+</div></div>
+
+<div id="over" class="screen"><div>
+  <h1 id="over-title">GAME OVER</h1>
+  <p id="over-detail"></p>
+  <p id="over-best" class="key"></p>
+  <p>Space / Pad A to play again</p>
+</div></div>
+
+<div id="help" class="screen"><div>
+  <h1>CONTROLS</h1>
+  <table>
+    <tr><td>Arrows / WASD</td><td>Move & aim · D-pad / LS</td></tr>
+    <tr><td>Z / Space</td><td>Jump · A / LB</td></tr>
+    <tr><td>X / J</td><td>Fire · X / RT / right stick</td></tr>
+    <tr><td>Shift</td><td>Plant feet to aim · LT</td></tr>
+    <tr><td>C / K</td><td>Flask blast · B / Y / RB</td></tr>
+    <tr><td>Start / Select</td><td>Pause / Help in menus</td></tr>
+    <tr><td class="key">Esc / P</td><td>Pause, resume, back to all games</td></tr>
+    <tr><td class="key">M</td><td>Sound on or off</td></tr>
+    <tr><td class="key">?</td><td>This help</td></tr>
+  </table>
+  <p class="dim">Press any key to close</p>
+</div></div>
+
+<script type="module">
+
+// =============================================================================
+// SETTINGS — change these.
+// NAME namespaces saved data. PALETTE is the desktop's theme, which Game Vibes hands the game
+// as it opens; the colours written here only stand in without one, so leave them and take
+// every colour in the game from PALETTE.
+// =============================================================================
+const NAME = 'wizard-warriors-and-guns';
+const PALETTE = themed({
+  mode: 'dark',
+  background: '#1a1b26', foreground: '#a9b1d6', accent: '#7aa2f7', muted: '#414868',
+  red: '#f7768e', green: '#9ece6a', yellow: '#e0af68', blue: '#7aa2f7', magenta: '#ad8ee6', cyan: '#449dab', orange: '#eb927b',
+});
+const BEST_IS = 'higher';                 // 'lower' for times and move counts: then only a won round can set it
+const formatScore = value => Math.floor(value).toLocaleString();
+const KEY_REPEAT = false;                 // true: a held move key repeats, for cursors on boards and cards
+
+// =============================================================================
+// THE FRAME, PART ONE: what the game builds on. Keep it; change only ACTIONS, the camera,
+// the lights and the fog. The game may use: renderer, scene, camera, sun, fitCamera, saved,
+// FIXED_SEED, random, isHeld, wasPressed, pointer, wasClicked, pick, pickPlane, sound, noise,
+// score, best, state, shake, $. Names starting with _ are the frame's alone.
+// =============================================================================
+
+// omarchy-games-vibes-launch opens the game as index.html#palette=<the current theme as JSON>, and
+// `omarchy agent look page --theme` does the same for another theme. #seed=1 replays the same round.
+function launchParam(name) {
+  return new URLSearchParams(location.hash.slice(1)).get(name);
+}
+
+function themed(fallback) {
+  let current = {};
+  try { current = JSON.parse(launchParam('palette') ?? '{}'); } catch {}
+  const palette = { ...fallback };
+  for (const key of Object.keys(fallback)) {
+    const value = current[key];
+    if (key === 'mode' ? value === 'light' || value === 'dark' : /^#[0-9a-f]{6}$/i.test(value ?? '')) palette[key] = value;
+  }
+  return palette;
+}
+
+for (const [key, value] of Object.entries(PALETTE)) document.documentElement.style.setProperty(`--${key}`, value);
+
+// Saved data. Storage can fail or hold junk; the game must still run.
+const saved = {
+  get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(`omarchy-game:${NAME}:${key}`)); return v ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(`omarchy-game:${NAME}:${key}`, JSON.stringify(value)); } catch {} },
+  remove(key) { try { localStorage.removeItem(`omarchy-game:${NAME}:${key}`); } catch {} },
+};
+
+// Seeded randomness, so #seed=1 plays the same round on every run.
+const FIXED_SEED = launchParam('seed') !== null;
+let _seed = Number(launchParam('seed') ?? Date.now()) >>> 0;
+function random() {
+  _seed = (_seed + 0x6d2b79f5) >>> 0;
+  let t = Math.imul(_seed ^ (_seed >>> 15), _seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+canvas.width=480;canvas.height=270;document.body.prepend(canvas);
+const renderer={domElement:canvas,setAnimationLoop(fn){function tick(){fn();requestAnimationFrame(tick)}requestAnimationFrame(tick)}};
+const camera=new THREE.OrthographicCamera();
+// Keys. isHeld() is what is down now. wasPressed() is what went down since it was last asked: once per
+// frame for the screens, and once per simulation step inside update(), so a press is never lost or doubled.
+const ACTIONS = {
+  left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
+  jump:['KeyZ','Space'],fire:['KeyX','KeyJ'],magic:['KeyC','KeyK'],lock:['ShiftLeft','ShiftRight'],
+  action: ['Space', 'Enter'], pause: ['Escape', 'KeyP'], leave: ['KeyQ'], mute: ['KeyM'], help: ['Slash'],
+};
+const _held = new Set(), _pressed = new Set(), _stepPressed = new Set();
+let _inStep = false;
+const isHeld = action => ACTIONS[action].some(code => _held.has(code));
+const wasPressed = action => ACTIONS[action].some(code => (_inStep ? _stepPressed : _pressed).has(code));
+addEventListener('keydown', event => {
+  if (Object.values(ACTIONS).flat().includes(event.code)) event.preventDefault();
+  const moving = ['left', 'right', 'up', 'down'].some(action => ACTIONS[action].includes(event.code));
+  if (!event.repeat || (KEY_REPEAT && moving)) { _pressed.add(event.code); _stepPressed.add(event.code); }
+  _held.add(event.code);
+  _unlockSound();
+});
+addEventListener('keyup', event => _held.delete(event.code));
+addEventListener('blur', () => _held.clear());
+
+// The mouse, for games that want it. pointer.x/y run -1..1 across the window; wasClicked(button) works
+// like wasPressed (0 left, 1 middle, 2 right); pick(objects) is the nearest hit under the pointer, or null.
+const pointer = new THREE.Vector2(), _clicks = new Set(), _stepClicks = new Set(), _raycaster = new THREE.Raycaster();
+const wasClicked = (button = 0) => (_inStep ? _stepClicks : _clicks).has(button);
+renderer.domElement.addEventListener('pointermove', event => pointer.set(event.clientX / innerWidth * 2 - 1, -(event.clientY / innerHeight) * 2 + 1));
+renderer.domElement.addEventListener('pointerdown', event => { _clicks.add(event.button); _stepClicks.add(event.button); _unlockSound(); });
+renderer.domElement.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('mousedown', event => { if (event.target.closest('button')) event.preventDefault(); });  // a clicked button must not keep focus for Space
+function pick(objects) {
+  _raycaster.setFromCamera(pointer, camera);
+  return _raycaster.intersectObjects(objects, true)[0] ?? null;
+}
+function pickPlane(y = 0) {
+  _raycaster.setFromCamera(pointer, camera);
+  return _raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -y), new THREE.Vector3());
+}
+
+// Sound, synthesized so the game stays one file. Browsers allow it only after a key press or click.
+let _audio = null, _muted = saved.get('muted', false);
+let master,voices=0,noiseBank
+function _unlockSound() {
+ try {
+  if(!_audio){
+   _audio=new AudioContext()
+   master=_audio.createGain();master.gain.value=_muted?0:.74
+   master.connect(_audio.createDynamicsCompressor()).connect(_audio.destination)
+   noiseBank=_audio.createBuffer(1,_audio.sampleRate,_audio.sampleRate)
+   let wave=noiseBank.getChannelData(0)
+   for(let i=0;i<wave.length;i++)wave[i]=Math.random()*2-1
+  }
+  if(_audio.state==='suspended')_audio.resume()
+ }catch{}
+}
+function sound(freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volume = 0.15) {
+  if (_muted || _audio?.state !== 'running') return;
+  const t = _audio.currentTime, osc = _audio.createOscillator(), gain = _audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(1, slideTo), t + seconds);
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  if(voices>=32)return
+  voices++;osc.onended=()=>voices--
+  osc.connect(gain).connect(master);
+  osc.start(t);
+  osc.stop(t + seconds);
+}
+// Noise for knocks, thuds, explosions and mechanical clicks: lower `tone` sounds duller.
+function noise(seconds = 0.15, volume = 0.2, tone = 2000) {
+  if (_muted || _audio?.state !== 'running') return;
+  if(voices>=32)return
+  const t=_audio.currentTime,buffer=noiseBank
+  const source = _audio.createBufferSource(), filter = _audio.createBiquadFilter(), gain = _audio.createGain();
+  source.buffer = buffer;
+  filter.type = 'lowpass';
+  filter.frequency.value = tone;
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  voices++;source.onended=()=>voices--
+  source.connect(filter).connect(gain).connect(master);
+  source.start(t);
+}
+
+const $ = id => document.getElementById(id);
+let state = 'title', score = 0, best = saved.get('best', null), shake = 0;
+let _helpFrom = 'title';
+
+// =============================================================================
+// THE GAME — replace this whole section with your game, keeping its shape:
+//   build()            once, at load: meshes, materials, lights, anything reused
+//   reset()            before every round: put everything back to the start
+//   update(dt)         every fixed step while playing: input, movement, rules
+//   draw(dt, alpha)    optional, every frame in every state: animation and effects that change no rules
+//   resized()          optional, at load and when the window changes: fit the camera
+//   screenInput(code)  optional, keys on the title and end screens; return true to keep a key from starting
+//   score              what the HUD shows; set it as the game goes
+//   random()           use instead of Math.random(), so #seed=1 plays the same round every time
+//   endRound(won, { title, detail })   call when the round is lost (false) or won (true)
+// =============================================================================
+const {sin,cos,PI,abs,hypot,atan2,round,floor,min,max}=Math,clamp=THREE.MathUtils.clamp
+function tint(k,l,s=90){let h=new THREE.Color(PALETTE[k]).getHSL({}).h;return 'hsl('+round(h*360)+' '+s+'% '+l+'%)'}
+const ink=tint('blue',7,55),gold=tint('yellow',66,100),ivory=tint('yellow',94),bronze=tint('orange',37),ice=tint('cyan',68),red=tint('red',57),pink=tint('magenta',71),fire=tint('orange',57),steel=tint('blue',62),shade=tint('blue',30,48),violet=tint('magenta',40),bone=tint('yellow',82),mint=tint('green',69)
+for(let [k,v] of Object.entries({ink,gold,ivory,bronze}))document.documentElement.style.setProperty('--'+k,v)
+let c=ctx
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(round(x),round(y),round(w),round(h))}
+function disc(x,y,r,color){for(let j=-r;j<=r;j++){let w=round(Math.sqrt(r*r-j*j));rect(x-w,y+j,2*w+1,1,color)}}
+function poly(color,...v){c.fillStyle=color;c.beginPath();for(let i=0;i<v.length;i+=2)c.lineTo(round(v[i]),round(v[i+1]));c.closePath();c.fill()}
+function label(t,x,y,color=ivory,size=9,align='center'){c.font='bold '+size+'px monospace';c.textAlign=align;c.fillStyle=ink;c.fillText(t,round(x),round(y)+1);c.fillStyle=color;c.fillText(t,round(x),round(y))}
+let seed=51
+function rnd(n){seed=seed*16807%2147483647;return floor(seed/2147483647*n)}
+const skies=[],scapes=[],glows=[]
+function bake(w,h,paint){let a=document.createElement('canvas');a.width=w;a.height=h;c=a.getContext('2d');paint();c=ctx;return a}
+function cog(x,y,r,a,col,hole){
+ c.save();c.translate(x,y);c.rotate(a)
+ for(let i=0;i<16;i++){c.rotate(PI/8);rect(-r*.09,-r*1.13,r*.18,r*.27,col)}
+ disc(0,0,r,col);disc(0,0,round(r*.78),hole)
+ for(let i=0;i<4;i++){c.rotate(PI/4);rect(-r,-2,2*r,5,col)}
+ disc(0,0,round(r*.28),col);disc(0,0,round(r*.13),hole);c.restore()
+}
+function build(){
+ for(let col of [gold,ice,red,pink]){
+ glows.push(bake(64,64,()=>{let g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,col);g.addColorStop(1,'transparent');rect(0,0,64,64,g)}))}
+ for(let n=0;n<3;n++){
+ let key=['magenta','cyan','orange'][n],dark=tint('blue',13,49),mid=tint(key,24,43),dusk=tint(key,40,55)
+ skies.push(bake(480,270,()=>{
+ let g=c.createLinearGradient(0,0,0,255);[ink,tint('blue',23,62),dusk,n===0?tint('red',68):tint(key,58),mid].forEach((v,i)=>g.addColorStop(i/4,v));rect(0,0,480,270,g)
+ for(let i=0;i<220;i++){let x=rnd(480),y=rnd(138);rect(x,y,1,1,i%4?steel:ivory);if(i%17===0){rect(x-1,y,3,1,ivory);rect(x,y-1,1,3,ivory)}}
+ let x=357,y=82
+ glow(x,y,196,n===1?1:0,.55)
+ disc(x,y,44,n===1?ice:bone);disc(x-2,y-2,41,ivory)
+ for(let i=0;i<32;i++){let a=rnd(36),r=rnd(35);disc(x+cos(a)*r,y+sin(a)*r,rnd(5),n===1?tint('cyan',89):tint('yellow',89))}
+ for(let i=0;i<82;i++){let x=rnd(480),y=80+rnd(114);c.globalAlpha=.32;rect(x-30,y,30+rnd(70),1+rnd(3),i%3?dusk:bone);rect(x,y-2,16+rnd(30),2,dusk)}c.globalAlpha=1
+ for(let j=0;j<3;j++)for(let x=-30;x<530;x+=18){let y=120+j*29+rnd(44);poly([dusk,mid,dark][j],x-65,270,x,y,x+15,y+19,x+21,y+14,x+90,270)}
+ }))
+ scapes.push(bake(960,360,()=>{
+ for(let j=0;j<2;j++){
+ let col=j?dark:mid,edge=j?mid:dusk
+ for(let x=0;x<960;x+=20+rnd(34)){
+ let y=130+rnd(62)+j*33
+ if(n===1){
+ let w=18+rnd(16);rect(x-2,y,5,240,col)
+ for(let k=0;k<9;k++)poly(col,x,y-66+k*14,x-w-k,y-16+k*14,x,y-26+k*14,x+w+k,y-16+k*14)
+ }else if(n===2){
+ rect(x,y-140,10,360,col);rect(x,y-137,2,350,edge);for(let k=0;k<6;k++)rect(x-2,y-120+k*60,14,5,col)
+ }else tower(x,y,10+rnd(15),col,edge)
+ }}
+ if(!n)for(let base of [290,720]){
+ for(let [dx,y,w] of [[-72,142,20],[-53,116,24],[-29,100,25],[0,76,34],[23,109,24],[44,133,18],[72,157,22]])tower(base+dx,y,w,dark,mid)
+ }
+ if(n===1)for(let x of [12,176,420,565,850]){
+ rect(x,0,17,360,dark);rect(x+15,0,3,360,mid)
+ for(let k=0;k<6;k++){let y=rnd(170),d=k%2?1:-1;poly(dark,x,y,x+d*65,y-42,x+d*38,y-15,x+d*66,y-21,x,y+21)}
+ }
+ for(let x=0;x<960;x+=80){
+ rect(x,224,80,10,dark);rect(x,232,16,128,dark)
+ poly(dark,x+14,266,x+14,232,x+80,232,x+80,266,x+70,246,x+47,237,x+23,246)
+ }
+ }))
+ }
+}
+function tower(x,y,w,col,edge){
+ let l=x-floor(w/2);rect(l,y,w,320,col);rect(l,y,3,240,edge);rect(l-2,y,w+4,5,col)
+ poly(col,l-4,y,x,y-w*1.55,l+w+4,y);poly(edge,l-4,y,x,y-w*1.55,l+2,y)
+ rect(x,y-w*1.55-10,1,16,col);if(w>20)poly(red,x,y-w*1.55-10,x+17,y-w*1.55-7,x,y-w*1.55-4)
+ for(let k=0;k<7;k++)for(let i=-1;i<=1;i++)if(rnd(3))rect(x+i*floor(w/4),y+9+k*16,2,5,rnd(4)?edge:gold)
+}
+function glow(x,y,size,i=0,alpha=.7){c.save();c.globalAlpha=alpha;c.globalCompositeOperation='lighter';c.drawImage(glows[i],round(x-size/2),round(y-size/2),size,size);c.restore()}
+const paint={o:ink,w:ivory,b:steel,s:shade,g:gold,a:bronze,r:red,c:ice,p:pink,v:violet,t:bone,f:fire}
+function sprite(rows,x,y,z=2){for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++){let col=paint[rows[j][i]];if(col)rect(x+i*z,y+j*z,z,z,col)}}
+const helm=[
+'..orrrrro....','orrraogro....','oro.oggggo...','...obwwwwbo..','..osbwwbwbgo.','..obbbgggggo.','..osboocccoo.','..osbgobobgo.','...obgobobo..','..orrrgggo...','ogwwgbbbgo...','obbbgscsbo...','.ossbbbgbo...','..oggggggo...']
+const skull=['..oooooo..','.owwwwwto.','otwwwwwwwo','otwoowwooo','.otoorworo','..owtwtwo.','...otot o.','ogoottoogo','otwotttowo','ot.ottto.t','ot.ootto.t','...ototo..']
+const garg=['o..........o','vo.o....o.ov','vpoovvvvoopv','vvoppppppovv','v..orrorro.v','...ovwwvo...','..opvvvvpo..','..vvpggpvv..','.vo.vppv.ov.','....o..o....']
+const chest=['.oooooooooo.','oggaaaaaggg o','ogrrrrrrrrgo','ogaaaaaaaa go','oggggwwggggo','oarrgogg rrao','oarrggggrrao','oggggggggggo']
+const wyrm=['..................gg','...........oooaagggo','.....oooooobwwbbgo..','....obwwwwwwbbbo..gg','...obbbgggggbbbaaggo','..oggggorrroobbbbo..','.obwwbooffooogggo...','obbbbbbgggbboogbbo..','ogoggggggggo..ogbo..','oooowoowoo....ogbo..','..............obo...','..ow..ow..ow.ogo....','.oggggggggggggo.....','..obbbbbbbboo.......']
+
+let pad=[],rx=0,ry=0
+function pollPad(){
+ let pads=[]
+ try{pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}catch{}
+ let g=pads.find(p=>p.buttons.some(b=>b.pressed)||p.axes.some(a=>abs(a)>.18))||pads[0]
+ let a=g?.axes||[],b=g?.buttons.map(v=>v.pressed||v.value>.5)||[]
+ function stick(i){let x=a[i]||0,y=a[i+1]||0,t=round(atan2(y,x)*4/PI)*PI/4;return hypot(x,y)>.18?[round(cos(t)),round(sin(t))]:[0,0]}
+ let [x,y]=stick(0);[rx,ry]=stick(2)
+ let map={left:b[14]||x<0,right:b[15]||x>0,up:b[12]||y<0,down:b[13]||y>0,jump:b[0]||b[4],fire:b[2]||b[7]||rx||ry,magic:b[1]||b[3]||b[5],lock:b[6],pause:b[9]&&!['title','over','won'].includes(state),action:b[0]||b[9]&&['title','over','won'].includes(state),help:b[8]}
+ for(let k in map){let id='pad'+k;if(!ACTIONS[k].includes(id))ACTIONS[k].push(id)
+ if(map[k]){_held.add(id);if(!pad[k]&&!(k==='pause'&&pad.start)&&!(k==='action'&&pad.start)){_pressed.add(id);_stepPressed.add(id);_unlockSound()}}else _held.delete(id)}
+ pad={...map,start:b[9]}
+}
+const zones=['Wraithwall Keep','Moonveil Wood','The Brass Vault'],bosses=['Grave Cannon','Thorn Battery','Iron Wyrm'],guns=['Carbine','Spread','Laser','Runes'],hues=[gold,fire,ice,pink]
+let p,stage,time,camX,camY,ledges,enemies,shots,loot,boss,arena,stop,notice,noteTime,beat,blast,clear,scrollY
+const particles=Array.from({length:240},()=>({life:0}))
+let cursor=0
+const BUFFER=.16, GRACE=.125
+function crumble(x,y,count){
+ for(let i=0;i<count;i++){
+  const q=particles[cursor++%particles.length]
+  Object.assign(q,{stone:2+floor(random()*4),x:x+random()*16-8,y:y+2,
+   dx:random()*90-45,dy:-random()*54,life:.36+random()*.36,col:i%2?shade:steel})
+ }
+}
+function moveLedges(){
+ for(const l of ledges)if(l.travel){
+  const x=l.base+l.travel*sin(time*1.65+l.phase),delta=x-l.x
+  l.x=x
+  if(p.on&&ledges[p.step]===l)p.x+=delta
+  for(const item of loot)if(item.l===l)item.x+=delta
+  for(const e of enemies)if(e.l===l){e.ox+=delta;e.x+=delta}
+ }
+}
+function takeoff(){
+ p.dy=-338;p.on=false;p.buffer=p.coyote=0;p.rise=.115
+ sound(170,.15,'square',540,.045);burst(p.x,p.y,steel,5)
+}
+function burst(x,y,col,num=12){
+ for(let i=0;i<num;i++){let q=particles[cursor++%240],a=random()*PI*2,v=30+random()*120;Object.assign(q,{stone:0,x,y,col,dx:cos(a)*v,dy:sin(a)*v-32,life:.15+random()*.35})}
+}
+let fresh=false
+function screenInput(code){
+ if(code==='KeyN'&&state==='title'){fresh=true;if(!FIXED_SEED)saved.remove('state');startRound();return true}
+ return false
+}
+function reset(){
+ let save=FIXED_SEED?null:saved.get('state',null)
+ let resume=state==='title'&&!fresh&&[1,2].includes(save?.stage)
+ score=resume?save.score:0;p=resume?save.player:{hp:6,armor:0,magic:2,gun:0};level(resume?save.stage:0)
+ if(state==='title'&&resume)$('start').textContent='SPACE / PAD A · CONTINUE   ·   N NEW RUN'
+ fresh=false
+}
+function level(n){
+ stage=n;camX=camY=scrollY=time=beat=blast=clear=stop=shake=noteTime=0
+ shots=[];enemies=[];loot=[];ledges=[];for(let f of particles)f.life=0
+ Object.assign(p,{step:0,x:60,y:225,dx:0,dy:0,face:1,angle:0,on:true,buffer:0,rise:0,coyote:GRACE,cd:0,inv:0,home:[60,225],hp:min(6,p.hp+2)})
+ function slab(x,y,w,type=''){let l={x,y,w};ledges.push(l)
+ if(type)loot.push({l,x:x+w*.48,y:y-10,type});return l}
+ function add(l,kind,offset=0){
+ let x=l.x+l.w/2+offset,y=l.y-(kind===1?56:13),hp=kind===0?3:kind===1?2:32+n*14
+ let e={x,y,ox:x,oy:y,l,kind,hp,max:hp,cd:1.3+random(),flash:0,dir:-1,phase:0};enemies.push(e);return e}
+ slab(-30,225,290);loot.push({x:147,y:215,type:n+1})
+ slab(190,172,88,'armor');add(slab(315,133,104),0);add(slab(450,190,124),1)
+ slab(586,147,103,'flask')
+ let y=147,x=586
+ for(let i=0;i<2+n;i++){
+ let dir=i%2?-1:1
+ for(let j=0;j<4;j++){
+ x+=dir*116;y-=45+((i+j+n)%3)*3
+ let l=slab(x,y,88+j%2*12,j===2?1+(i+n+1)%3:'')
+ if(n===0&&(j===0||j===2))Object.assign(l,{base:x,travel:j===0?16:22,phase:i*PI+j})
+ if(j!==2)add(l,(i+j)%2)
+ if(j===2&&n>0)add(l,1,32)
+ }
+ x+=120;y-=49;slab(x,y,100,i%2?'flask':'armor')
+ // A second ledge turns the climb back towards the east.
+ if(dir<0){x+=115;y-=24;slab(x,y,92)}
+ }
+ arena=x+148
+ slab(arena,y,480);slab(arena+42,y-55,86,'flask');slab(arena+181,y-96,86);slab(arena+276,y-49,64)
+ boss=add({x:arena+360,w:80,y},n===2?3:2);boss.y=boss.oy=y-27;boss.cd=1.25
+}
+function tell(t){notice=t;noteTime=1.45}
+function hurt(){
+ if(p.inv>0||clear)return
+ if(p.armor)p.armor--;else p.hp--
+ p.inv=1.1;shake=.24;stop=.06;burst(p.x,p.y-16,red,19);noise(.24,.17,800);sound(180,.25,'sawtooth',42,.08)
+ if(!p.hp){if(!FIXED_SEED)saved.remove("state");endRound(false,{title:'KNIGHT FALLEN',detail:zones[stage]+'  ·  '+score+' points'})}
+}
+function damage(e,n){
+ if(e.hp<=0)return
+ e.hp-=e.kind>1&&e.recover>0?n*1.5:n;e.flash=.055;burst(e.x,e.y,e.kind>1?gold:bone,5)
+ if(e.hp<=0){
+ score+=e.kind>1?1500:150;burst(e.x,e.y,fire,e.kind>1?80:22);shake=e.kind>1?.42:.13;stop=.045;noise(.23,.15,1100)
+ if(e.kind>1){clear=1.8;shots=[];tell('SEAL BROKEN   +1500');sound(392,.6,'triangle',1175,.22)}
+ }else sound(260,.055,'triangle',85,.07)
+}
+function shoot(x,y,a,s,k){
+ if(shots.length<120)shots.push({x,y,a,s,k,life:k<0?4:1.25,hit:new Set()})
+}
+// Sixteenth-note sequencer, 150 BPM. Change the cadence in the boss room.
+const riff=[0,0,12,0,7,0,10,12,0,0,7,0,12,10,7,3]
+const lead=[12,null,15,19,22,null,19,15,17,null,15,14,12,null,7,10,
+ 12,19,24,null,22,19,15,null,17,15,14,10,12,null,null,null]
+function music(){
+ if(time<beat)return
+ const tick=round(beat*10),i=tick%16,bar=floor(tick/16)%8
+ beat=(tick+1)/10
+ const root=55*2**(([0,0,3,-2,0,5,3,-2][bar]+stage*2)/12)
+ const bass=root*2**(riff[i]/12),note=lead[tick%32]
+ if(i%2===0||boss.active||i===3||i===9)sound(bass,.14,'triangle',bass,.104)
+ if([0,3,6,8,11,14].includes(i)){
+  const f=root*(i===6?3:2)
+  sound(f,.175,'sawtooth',f,.031);sound(f*1.5,.16,'square',f*1.5,.019)
+ }
+ if(note!==null&&(i%2===0||bar%2||boss.active)){
+  let f=root*4*2**(note/12)
+  sound(f,.145,'square',f*.994,.022)
+  sound(f/2,.18,'triangle',f/2,.034)
+ }
+ if(i%8===0||i===6||i===11||boss.active&&i===14)sound(169,.16,'sine',37,.18)
+ if(i%8===4){noise(.135,.105,4300);sound(197,.09,'triangle',105,.091)}
+ if(i%2===0||bar===7)noise(i===14?.087:.034,.029,10900)
+}
+function gunshot(k){
+ noise(.048,.115,6800)
+ sound([210,144,1540,810][k],.105,k===2?'sawtooth':'square',[48,34,250,1290][k],.058)
+ sound(k===1?139:194,.078,'triangle',46,.127)
+ if(k===1)noise(.14,.11,1450)
+}
+function spell(){
+ noise(.26,.1,4800);sound(98,.35,'sawtooth',784,.066)
+ for(let i=0;i<3;i++)sound([392,494,587][i],.43+i*.12,'triangle',[784,988,1174][i],.094)
+}
+// A locked low lane stays harmless for the entire warning.
+const danger='hsl(328 100% 55%)',core='hsl(66 100% 78%)'
+function sweepStep(e,dt){
+ const s=e.sweep
+ s.age+=dt
+ if(s.age<0){
+  if(s.age>=-.42&&!s.chime){s.chime=true;sound(880,.15,'square',1100,.056)}
+  return
+ }
+ if(!s.live){
+  s.live=true;shake=.14
+  if(s.flame){noise(.84,.22,1800);sound(164,.65,'sawtooth',36,.09)}
+  else sound(1500,.49,'sawtooth',115,.065)
+ }
+ s.front=s.origin-s.age*s.speed
+ s.tail=min(s.origin,s.front+s.length)
+ if(p.x>=s.front-6&&p.x<=s.tail+6&&abs(p.y-14-s.y)<(s.flame?20:16))hurt()
+ if(s.front>=arena&&floor(s.age*30)!==s.chip){s.chip=floor(s.age*30);crumble(s.front,e.l.y,2)}
+ if(s.tail<arena){
+  e.sweep=null;e.cd=1.45;e.recover=.78
+  sound(235,.28,'triangle',70,.08)
+ }
+}
+function sweepArt(s){
+ let y=s.y
+ if(!s.live){
+  let x=arena,w=s.origin-arena
+  c.save();c.globalAlpha=.44;rect(x,y-8,w,16,ink);c.restore()
+  for(let j=0;j<w;j+=12)rect(x+j,y-1,7,2,danger)
+  for(let j=0;j<w-14;j+=44){
+   let a=x+j+floor(-s.age*90)%23
+   poly(core,a+7,y-5,a,y,a+7,y+5,a+4,y)
+  }
+  glow(s.origin,y,50+sin(time*21)*12,2)
+  rect(arena+151,boss.l.y-162,178,23,ink)
+  label((s.flame?'FLAME':'LASER')+' SWEEP   /   JUMP',arena+240,boss.l.y-149,core,11)
+  rect(arena+154,boss.l.y-143,172*(-s.age/1.1),2,danger)
+  return
+ }
+ let x=max(arena,s.front),w=s.tail-x
+ if(w<=0)return
+ rect(x,y-6,w,13,ink);rect(x,y-4,w,9,danger)
+ if(s.flame)for(let i=0;i<w;i+=4){
+  let h=8+sin(i*4+time*34)*5
+  poly(danger,x+i,y+4,x+i+4,y-h,x+i+9,y+4)
+  poly(gold,x+i,y+3,x+i+4,y-h*.58,x+i+7,y+3)
+ }
+ rect(x,y-1,w,3,core);glow(x,y,34,2)
+}
+function hostile(q){
+ c.save();c.translate(round(q.x),round(q.y));c.rotate(q.a)
+ glow(0,0,29,2,.56)
+ poly(ink,-19,0,-3,-5,-3,5);poly(danger,-15,0,-2,-3,-2,3)
+ disc(0,0,7,ink);disc(0,0,6,core);disc(0,0,5,danger);disc(0,0,2,ivory)
+ c.restore()
+}
+function update(dt){
+ if(wasPressed('jump'))p.buffer=BUFFER
+ if(stop>0){stop-=dt;return}
+ if(stage!==2&&!calm&&(time+5)%10.7<dt)noise(.78,.115,280)
+ time+=dt;noteTime-=dt;blast-=dt
+ for(let q of particles)if(q.life>0){q.life-=dt;q.x+=q.dx*dt;q.y+=q.dy*dt;q.dy+=245*dt}
+ if(clear){clear-=dt;if(clear<=0){if(stage===2){if(!FIXED_SEED)saved.remove('state');return endRound(true,{title:'DAWN RETURNS',detail:'Three seals broken  ·  '+score+' points'})}
+ if(!FIXED_SEED)saved.set('state',{stage:stage+1,score,player:{hp:p.hp,armor:p.armor,magic:p.magic,gun:p.gun}})
+ level(stage+1)}return}
+ music()
+ moveLedges();p.cd-=dt;p.inv-=dt;p.rise-=dt
+ let dx=+isHeld('right')-isHeld('left'),dy=+isHeld('down')-isHeld('up'),ax=rx||ry?rx:dx,ay=rx||ry?ry:dy
+ if(ax)p.face=ax
+ p.angle=atan2(ay,ax||(!ay?p.face:0))
+ p.dx+=( (isHeld('lock')?0:dx*154)-p.dx)*min(1,dt*39)
+ if(p.buffer>0&&p.coyote>0)takeoff()
+ if(!isHeld('jump')&&p.rise<=0&&p.dy< -171)p.dy=-171
+ p.x=clamp(p.x+p.dx*dt,boss.active?arena+9:10,arena+468)
+ let old=p.y;p.dy=min(445,p.dy+699*dt);p.y+=p.dy*dt;p.on=false
+ for(let l of ledges)if(p.x>=l.x-5&&p.x<=l.x+l.w+5&&old<=l.y&&p.y>=l.y&&p.dy>=0){
+ if(p.dy>140){crumble(p.x,l.y,7);noise(.055,.05,740)}
+ p.step=ledges.indexOf(l);p.y=l.y;p.dy=0;p.on=true;p.coyote=GRACE;scrollY=l.y-216
+ if(!boss.active&&l.y<=p.home[1]&&l.x>=0)p.home=[(l.base??l.x)+l.w/2,l.y]
+ if(l.x>=arena&&l.y<=boss.l.y&&!boss.active){boss.active=true;p.home=[arena+25,boss.l.y];enemies=[boss];shots=[]}
+ }
+ if(p.on&&p.buffer>0)takeoff()
+ p.buffer=max(0,p.buffer-dt)
+ if(!p.on)p.coyote=max(0,p.coyote-dt)
+ if(p.y>camY+290){p.inv=0;hurt();[p.x,p.y]=p.home;p.dy=0;scrollY=camY=p.y-216;camX=clamp(p.x-210,0,arena)}
+ camX+=(clamp(boss.active?arena:p.x-210,0,arena)-camX)*(1-Math.exp(-7*dt))
+ camY+=(min(scrollY,p.y-94)-camY)*(1-Math.exp(-8*dt))
+ if(boss.active)camY+=(boss.l.y-222-camY)*dt*15
+ for(let l of loot)if(!l.used&&abs(p.x-l.x)<19&&abs(p.y-14-l.y)<23){
+ l.used=true;score+=100
+ if(l.type==='armor'){p.armor=min(4,p.armor+2);tell('ARMOR  +2')}
+ else if(l.type==='flask'){p.magic=min(5,p.magic+2);p.hp=min(6,p.hp+1);tell('FLASKS  +2   •   HEALTH  +1')}
+ else{p.gun=l.type;tell(guns[p.gun].toUpperCase())}
+ burst(l.x,l.y,gold,20);sound(550,.24,'square',1100,.055);sound(825,.34,'triangle',1650,.12)}
+ if(wasPressed('magic')&&p.magic&&blast<=0){
+ p.magic--;blast=.42;shots=shots.filter(q=>q.k>=0);shake=.24;spell()
+ for(let e of enemies)if(abs(e.x-p.x)<260&&abs(e.y-p.y)<180&&(e.kind<2||e.active))damage(e,7)}
+ if((isHeld('fire')||wasPressed('fire'))&&p.cd<=0){
+ let a=p.angle,k=p.gun;p.cd=[.123,.165,.175,.19][k]
+ for(let j of k===1?[-.23,0,.23]:[0])shoot(p.x+cos(a)*13,p.y-14+sin(a)*13,a+j,k===2?570:k===3?282:372,k)
+ gunshot(k)}
+ for(let e of enemies){
+ e.flash-=dt;e.recover=(e.recover||0)-dt;if(e.hp<=0||e.kind<2&&abs(e.x-p.x)>330||abs(e.y-p.y)>210||e.kind>1&&!e.active)continue
+ let k=e.kind
+ if(!k){e.x+=e.dir*(26+stage*6)*dt;if(abs(e.x-e.ox)>e.l.w*.38)e.dir*=-1}
+ if(k===1){e.x=e.ox+sin(time*2+e.ox)*36;e.y=e.oy+sin(time*3)*20}
+ if(k===3&&!e.sweep){e.y=e.oy-49+cos(time*2)*49;e.x=e.ox+sin(time*2)*35}
+ e.aim=atan2(p.y-14-e.y,p.x-e.x)
+ if(abs(p.x-e.x)<(k>1?28:15)&&abs(p.y-15-e.y)<(k>1?28:18))hurt()
+ if(e.x<camX+5||e.x>camX+475||e.y<camY+25||e.y>camY+263)continue
+ if(e.sweep){sweepStep(e,dt);continue}
+ e.cd-=dt
+ if(e.cd<=0){
+ if(k>1&&e.phase%3===1){
+  e.phase++
+  e.sweep={age:-1.1,origin:e.x,y:e.l.y-13,flame:k===3,length:k===3?77:55,speed:e.hp<e.max/2?422:350}
+  e.y=e.l.y-24;e.aim=PI
+  sound(440,.28,'square',660,.06);continue
+ }
+ let rage=e.hp<e.max/2,count=k<2?0:(rage?2:1)+stage%2
+ e.phase++;e.recover=k>1?.43:0;e.cd=k<2?2.65-stage*.26:rage?.92:1.32
+ if(stage===1&&k===2&&e.phase%2===0){
+ for(let i=0;i<8;i++)shoot(e.x,e.y,PI*.66+i*.15,83+i*4,-1)
+ }else for(let i=-count;i<=count;i++)shoot(e.x,e.y,e.aim+i*.245,95+stage*17,-1)
+ if(k>1&&e.phase%3===0)shoot(e.x,e.l.y-10,PI,154,-2)
+ sound(210,.15,'sawtooth',66,.044)}
+ }
+ enemies=enemies.filter(e=>e.hp>0)
+ for(let q of shots){
+ q.life-=dt
+ if(q.k===3){let best=260,target;for(let e of enemies){let d=hypot(e.x-q.x,e.y-q.y);if(d<best&&(e.kind<2||e.active)){best=d;target=e}}
+ if(target){let da=atan2(target.y-q.y,target.x-q.x)-q.a;q.a+=clamp(atan2(sin(da),cos(da)),-dt*12,dt*12)}}
+ for(let step=0;step<4&&q.life>0;step++){
+ q.x+=cos(q.a)*q.s*dt/4;q.y+=sin(q.a)*q.s*dt/4
+ if(q.k<0){if(abs(q.x-p.x)<9&&abs(q.y-p.y+15)<14){q.life=0;hurt()}}
+ else for(let e of enemies){
+ if(e.hp<=0||e.kind>1&&!e.active||q.hit.has(e))continue
+ if(abs(q.x-e.x)<(e.kind>1?29:12)&&abs(q.y-e.y)<(e.kind>1?24:14)){
+ damage(e,q.k>=2?2:1);q.hit.add(e);if(q.k!==2){q.life=0;break}}}
+ }}
+ shots=shots.filter(q=>q.life>0)
+}
+let clock=0
+function knight(x,y,t,scale=1){
+ c.save();c.translate(round(x),round(y));c.scale(p.face*scale,scale)
+ let stride=p.on?round(sin(t*19)*min(4,abs(p.dx)/30)):5
+ poly(ink,-7,-25,-28,-13+sin(t*7)*4,-33,-3,-10,-6,2,-16)
+ poly(red,-6,-24,-27,-12+sin(t*7)*4,-30,-6,-6,-11)
+ poly(bronze,-6,-19,-27,-7,-6,-11)
+ for(let d of [-1,1]){let xx=d*(5+stride);rect(xx-4,-10,9,10,ink);rect(xx-3,-9,6,6,steel);rect(xx-2,-9,5,2,ivory);rect(xx-3,-4,8,3,shade)}
+ sprite(helm,-13,-34)
+ c.scale(p.face,1);c.translate(0,-14);c.rotate(p.angle)
+ rect(1,-5,23,10,ink);rect(5,-4,16,7,steel);rect(6,-4,14,2,ivory);rect(8,0,12,2,shade)
+ rect(18,-5,4,10,gold);rect(23,-3,4,6,ink);rect(23,-2,3,4,hues[p.gun]);rect(0,-3,7,7,gold);rect(1,-3,5,4,ivory)
+ if(p.cd>[.123,.165,.175,.19][p.gun]-.055){glow(28,0,36,p.gun===2?1:0);poly(ivory,26,-4,38,0,26,4)}
+ c.restore()
+}
+function platform(l){
+ let {x,y,w}=l,long=w>150,h=long?98:21
+ if(x+w<camX-5||x>camX+490||y>camY+296||y+h<camY-50)return
+ if(l.travel){
+  rect(l.base-l.travel,y+8,l.w+l.travel*2,5,ink)
+  for(let i=-l.travel;i<=l.w+l.travel;i+=6)rect(l.base+i,y+9,3,2,gold)
+ }
+ const top=[steel,mint,gold][stage],base=[shade,tint('cyan',23,50),tint('orange',24,48)][stage]
+ rect(x-2,y,w+4,h,ink)
+ for(let j=0;j<(long?10:2);j++)for(let i=0;i<w;i+=16){
+ let a=x+i,b=y+5+j*9,v=min(15,w-i)
+ rect(a,b,v,8,(i/16+j)%3?base:shade);rect(a,b,v,1,steel);rect(a,b+1,2,6,base);rect(a+3,b+6,v-4,2,ink)}
+ rect(x-2,y,w+4,4,top);rect(x-2,y,w+4,2,ivory);rect(x,y+4,w,2,ink)
+ for(let i=6;i<w-4;i+=24){rect(x+i,y+7,6,6,ink);rect(x+i+1,y+8,4,3,top);rect(x+i,y+14,5,9,ink)
+ if(stage===1){for(let j=0;j<6+(i%7);j++)rect(x+i+sin(j)*2,y+14+j*3,4,4,j%2?base:mint)}
+ else if(!long)poly(ink,x+i-4,y+21,x+i+9,y+21,x+i+2,y+30)}
+ if(!long){for(let i of [0,w-5]){rect(x+i,y+3,5,16,bronze);rect(x+i+1,y+3,2,14,gold)}}
+}
+function torch(x,y,t){
+ rect(x-2,y-24,4,24,ink);rect(x-5,y-24,10,4,gold);glow(x,y-30,64+sin(t*13+x)*7,0)
+ for(let i=0;i<3;i++){
+  let f=(t*1.3+i*.33+x)%1
+  rect(x+sin(t*5+i)*4+f*5,y-33-f*21,1,2,gold)
+ }
+ poly(red,x-5,y-25,x-6,y-34,x-2,y-31,x+sin(t*12)*4,y-45,x+6,y-32,x+4,y-25)
+ disc(x,y-29,4,gold);disc(x,y-28,2,ivory)
+}
+function foe(e,t){
+ c.save();c.translate(round(e.x),round(e.y))
+ if(e.flash>0)c.filter='brightness(4)'
+ let side=p.x<e.x?-1:1
+ if(!e.kind){
+ c.scale(side,1);sprite(skull,-10,-14)
+ for(let d of [-1,1]){let x=d*(4+sin(t*10)*2);rect(x,-1,3,13,bone);rect(x-1,10,6,3,ivory)}
+ rect(9,-6,3,16,bronze);rect(6,-5,10,2,gold);poly(ivory,9,-6,10,-20,13,-15,12,-6)
+ }else if(e.kind===1){
+ for(let i=0;i<2;i++){c.scale(-1,1);let a=sin(t*11)*9
+ poly(ink,4,-5,16,a-14,27,a-9,19,a-5,17,a+6,13,a+3,7,7)
+ poly(violet,6,-4,16,a-11,24,a-9,18,a-7,16,a+2,12,a,6,5);poly(pink,5,-5,16,a-12,24,a-9,16,a-10)}
+ sprite(garg,-12,-10)
+ }else if(e.kind===2){
+ rect(-29,14,58,13,ink);rect(-25,17,50,5,gold);cog(0,0,24,t,bronze,ink);disc(0,0,19,steel);disc(0,0,16,shade)
+ c.rotate(e.aim??PI);rect(0,-10,36,20,ink);rect(0,-6,35,12,steel);rect(0,-5,32,3,ivory);rect(25,-10,6,20,gold);disc(0,0,12,ink);disc(0,0,9,red);disc(0,0,5,gold);c.rotate(-(e.aim??PI))
+ }else{
+ for(let i=7;i>0;i--){let x=25+i*6,y=i*(e.l.y-e.y-10)/7;disc(x,round(y),15,ink);disc(x,round(y),12,bronze);disc(x,round(y),9,steel);disc(x,round(y),5,shade)}
+ cog(23,4,18,t,gold,shade);sprite(wyrm,-33,-23,3);glow(-11,-6,33,2)
+ }
+ if(e.kind===2&&stage===1){
+ for(let i=-1;i<=1;i++){let a=(e.aim??PI)+i*.35;disc(round(cos(a)*26),round(sin(a)*26),5,mint);disc(round(cos(a)*26),round(sin(a)*26),2,ink)}
+ }
+ if(e.recover>0)label('EXPOSED',0,-33,ice,8);if(!e.sweep&&e.cd<.38){glow(0,0,52,2);label('!',0,e.kind>1?-32:-21,gold,14)}
+ c.restore()
+}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+function storm(t,X){
+ if(stage===2||calm)return
+ const u=(t+5)%10.7
+ if(u>.49)return
+ const x=round(95+((floor((t+5)/10.7)*133+X*.08)%286))
+ c.save();c.globalAlpha=.18*(1-u/.49);rect(0,0,480,270,ice)
+ c.globalAlpha=1-u/.49
+ glow(x,46,188,1,.17)
+ poly(ivory,x,0,x+7,0,x-14,41,x+2,38,x-31,84,x-18,79,x-57,143,x-26,84,x-39,92,x-5,43,x-21,48)
+ poly(ice,x-14,42,x+19,61,x+12,63,x+40,88,x+9,61,x+15,60)
+ c.restore()
+}
+function sconces(t,X,Y){
+ for(let i=0;i<7;i++){
+  let x=round((i*101+1100-X*.48)%707)-65,y=round(158+sin(i*9)*26-Y*.056)
+  if(x< -25||x>505)continue
+  c.save();c.translate(x,y);c.scale(.55,.55)
+  rect(-7,-14,14,212,ink);rect(-11,-12,22,6,shade)
+  torch(0,0,t+i*4);c.restore()
+ }
+}
+function draw(dt){
+ if(state==='title'||state==='playing')clock+=dt
+ let t=state==='title'?clock:time,title=state==='title',X=round(camX),Y=round(camY)
+ c.drawImage(skies[stage],0,0);storm(t,X)
+ let sx=-floor(X*.24)%960,sy=round(-Y*.042)
+ for(let i=0;i<2;i++)c.drawImage(scapes[stage],sx+i*960,sy)
+ sconces(t,X,Y)
+ if(stage===2)for(let i=0;i<5;i++)cog(120*i+32-X*.1%120,92+i%2*70,46,(i%2?1:-1)*t*.35,shade,ink)
+ for(let i=0;i<46;i++){
+ let x=(i*143+t*8+960-X*.15)%480,y=255-(i*79+t*11)%225
+ rect(x,y,i%4?1:2,1,i%2?gold:ice)}
+ if(title){
+ label('BEST  '+formatScore(best??0),435,257,gold,9)
+ for(let l of [{x:268,y:224,w:252},{x:414,y:175,w:75}])platform(l)
+ torch(288,224,t);torch(463,175,t);knight(353,224,t,2.5)
+ for(let i=0;i<5;i++){let x=381+i*15,y=40+sin(t*2+i)*6+i*3;poly(ink,x-5,y,x,y+2,x+6,y-2,x,y+5)}
+ return}
+ c.save();c.translate(-X+round(sin(t*177)*shake*13),-Y+round(cos(t*181)*shake*10))
+ for(let l of ledges){platform(l);if(l.w>150)for(let i=24;i<l.w;i+=151)torch(l.x+i,l.y,t)}
+ let next=ledges[p.step+1]
+ if(next&&!boss.active){
+ let x=next.x+10,y=next.y-15+sin(t*5)*2
+ glow(x,y,21);poly(gold,x-5,y-4,x,y,x+5,y-4,x+5,y,x,y+5,x-5,y)
+ }
+ for(let l of loot){
+ if(l.used)continue
+ let {x,y,type}=l;y+=sin(t*5)*2
+ if(typeof type==='number'){
+ glow(x,y,46,type);disc(x,y,11,ink);disc(x,y,9,hues[type]);disc(x,y,7,ink);label(' SLR'[type],x,y+4,hues[type],12)}
+ else{glow(x,y,42);sprite(chest,x-12,y-7);label(type==='armor'?'ARMOR':'FLASK',x,y-12,gold,8)}}
+ for(let e of enemies)if(abs(e.x-X-240)<290&&abs(e.y-Y-135)<180)foe(e,t)
+ if(p.inv<=0||floor(p.inv*16)%2===0)knight(p.x,p.y,t)
+ for(let q of shots){
+ if(q.k<0)continue
+ let {x,y,k}=q;c.save();c.translate(round(x),round(y));c.rotate(q.a)
+ {glow(0,0,23,k);let w=k===2?43:10;rect(-w,-2,w+3,5,hues[k]);rect(-w,-1,w+3,2,ivory);if(k===3){c.rotate(t*12);c.strokeStyle=pink;c.strokeRect(-5,-5,10,10)}}
+ c.restore()}
+ if(blast>0){c.strokeStyle=ice;c.lineWidth=blast*11;c.beginPath();c.arc(p.x,p.y-14,(.42-blast)*700,0,PI*2);c.stroke()}
+ for(let q of particles)if(q.life>0){
+  if(q.stone){let w=q.stone;rect(q.x,q.y,w+1,w,ink);rect(q.x,q.y,w,w-1,q.col);rect(q.x,q.y,w,1,bone)}
+  else rect(q.x,q.y,q.life*8,2,q.col)
+ }
+ if(boss.sweep&&!clear)sweepArt(boss.sweep)
+ for(const q of shots)if(q.k<0)hostile(q)
+ c.restore()
+ c.save();c.globalAlpha=.9;rect(6,5,156,30,ink);rect(308,5,166,30,ink);c.restore()
+ for(let i=0;i<6;i++){let x=13+i*13,col=i<p.hp?red:shade;poly(col,x,12,x+3,10,x+5,12,x+8,10,x+10,12,x+10,15,x+5,20,x,15);rect(x+2,12,2,2,i<p.hp?ivory:shade)}
+ label('ARM '+p.armor,98,19,ice,9,'left');label('MP '+p.magic,131,19,pink,9,'left')
+ label(guns[p.gun].toUpperCase(),13,30,hues[p.gun],9,'left');label(String(score).padStart(7,'0'),155,30,ivory,10,'right')
+ label('0'+(stage+1)+'  '+zones[stage].toUpperCase(),466,18,gold,10,'right')
+ label(boss.active?'DESTROY THE GUARDIAN':next&&next.x<ledges[p.step].x?'<<  CLIMB LEFT':'FOLLOW THE GOLD MARK',466,30,ivory,8,'right')
+ if(boss.active&&!clear){rect(145,246,190,20,ink);label(bosses[stage].toUpperCase(),240,256,gold);rect(150,259,180,4,shade);rect(150,259,180*boss.hp/boss.max,4,red)}
+ if(noteTime>0){rect(172,40,136,16,ink);label(notice,240,51,gold,8)}
+}
+
+// =============================================================================
+// THE FRAME, PART TWO: screens, rounds and the loop. Keep it.
+// =============================================================================
+$('best').textContent = best === null ? '—' : formatScore(best);
+
+function show(next) {
+  state = next;
+  for (const id of ['title', 'paused', 'over', 'help']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
+}
+
+function startRound() {
+  reset();
+  _stepPressed.clear();               // the key that started the round is not its first move
+  _stepClicks.clear();
+  show('playing');
+  sound(440, 0.12, 'square', 880);
+}
+
+function endRound(won, { title, detail } = {}) {
+  if (state !== 'playing') return;
+  // A first round that scored nothing sets no best worth cheering.
+  const isBest = BEST_IS === 'lower' ? won && (best === null || score < best) : score > (best ?? 0);
+  if (isBest) { best = score; saved.set('best', best); $('best').textContent = formatScore(best); }
+  $('over-title').textContent = title ?? (won ? 'YOU WIN' : 'GAME OVER');
+  $('over-detail').textContent = detail ?? `Score ${formatScore(score)}`;
+  $('over-best').textContent = isBest ? 'New best!' : '';
+  show(won ? 'won' : 'over');
+}
+
+for (const line of document.querySelectorAll('.leave')) line.hidden = history.length <= 1;
+
+// The loop: keys → fixed-step simulation → draw → render. Game rules never run in draw.
+const STEP = 1 / 120, _clock = new THREE.Clock();
+let _accumulator = 0;
+
+function frame() {
+  pollPad();
+  const dt = Math.min(_clock.getDelta(), 0.05);       // a hidden window must not leap ahead
+
+  if (wasPressed('mute')) { _muted = !_muted; if(master)master.gain.setTargetAtTime(_muted?0:.74,_audio.currentTime,.008); saved.set('muted', _muted); }
+  if (state === 'help') {
+    if (_pressed.size) show(_helpFrom);
+  } else if (wasPressed('help') && state !== 'playing') {
+    _helpFrom = state;
+    show('help');
+  } else if ((state === 'title' || state === 'over' || state === 'won') && wasPressed('pause') && history.length > 1) {
+    history.back();                                      // back to Game Vibes, which opened the game
+  } else if (state === 'title' || state === 'over' || state === 'won') {
+    const kept = typeof screenInput === 'function' && [..._pressed].some(code => screenInput(code));
+    if (!kept && (wasPressed('action') || wasClicked(0))) startRound();
+  } else if (state === 'paused') {
+    if (wasPressed('pause')) show('playing');
+    else if (wasPressed('leave') && history.length > 1) history.back();   // back to Game Vibes, mid-round
+  } else if (wasPressed('pause')) {
+    show('paused');
+  } else {
+    _accumulator += dt;
+    for (let steps = 0; _accumulator >= STEP && steps < 12 && state === 'playing'; steps++) {
+      _inStep = true;
+      update(STEP);
+      _inStep = false;
+      _stepPressed.clear();
+      _stepClicks.clear();
+      _accumulator -= STEP;
+    }
+  }
+  if (state !== 'playing') { _accumulator = 0; _stepPressed.clear(); _stepClicks.clear(); }
+  _pressed.clear();
+  _clicks.clear();
+
+  if (typeof draw === 'function') draw(dt, _accumulator / STEP);
+  $('score').textContent = formatScore(score);
+  shake = Math.max(0, shake - dt);
+
+}
+
+build();
+if (typeof resized === 'function') resized();
+reset();
+renderer.setAnimationLoop(frame);
+</script>
+</body>
+</html>
