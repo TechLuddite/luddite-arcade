@@ -28,7 +28,7 @@ def extract_meta_description(index_path: Path) -> str:
 
 
 def summarize_prompt(t1_prompt: str, meta_oai: str, meta_stock: str) -> str:
-    # Distill inspiration and core loop cleanly without duplicating boilerplate.
+    # Distill inspiration and core loop concisely without raw taglines/boilerplate.
     inspired = ""
     m_insp = re.search(r"inspired by ([^c]+?)\s+called\b", t1_prompt, re.IGNORECASE)
     if m_insp:
@@ -40,14 +40,14 @@ def summarize_prompt(t1_prompt: str, meta_oai: str, meta_stock: str) -> str:
         core = re.sub(r",?\s*include full standard HTML5 Gamepad API.*$", "", core, flags=re.IGNORECASE).strip(" .;:")
         if core:
             core = core[0].upper() + core[1:] + "."
-    if meta_oai and meta_stock and meta_oai != meta_stock:
-        return f"{inspired}{core or meta_oai} (OAI tagline: {meta_oai.rstrip('.')} | Traditional tagline: {meta_stock.rstrip('.')})"
     tagline = meta_oai or meta_stock
     if core and inspired:
         return f"{inspired}{core}"
-    if tagline and core:
+    if core and tagline:
         return f"{tagline.rstrip('.')}. {core}"
-    return core or tagline
+    if core:
+        return core
+    return tagline
 
 
 def code_metrics(index_path: Path) -> dict[str, int | bool]:
@@ -232,7 +232,7 @@ def build_html(dataset: dict) -> str:
         <div class="summary-card">
           <div class="label">Games Published</div>
           <div class="value">{s['games_count']} Pairs ({s['games_count'] * 2} Builds)</div>
-          <div class="sub">0 runtime errors across both arms</div>
+          <div class="sub">{s['runtime_errors']} runtime errors across both arms</div>
         </div>
         <div class="summary-card">
           <div class="label">Total Tokens (OAI vs Trad)</div>
@@ -393,6 +393,10 @@ def main() -> None:
     grade_max_sum = sum(e["oai"]["grade"]["max"] for e in entries)
     oai_avg_fps = round(sum(e["oai"]["playtest"]["fps"] for e in entries) / n, 1)
     stk_avg_fps = round(sum(e["stock"]["playtest"]["fps"] for e in entries) / n, 1)
+    runtime_errors = sum(
+        int(bool(e["oai"]["playtest"]["has_error"])) + int(bool(e["stock"]["playtest"]["has_error"]))
+        for e in entries
+    )
 
     dataset = {
         "round": "R5",
@@ -409,6 +413,7 @@ def main() -> None:
             "grade_max_total": grade_max_sum,
             "oai_avg_fps": oai_avg_fps,
             "stock_avg_fps": stk_avg_fps,
+            "runtime_errors": runtime_errors,
         },
         "games": entries,
     }

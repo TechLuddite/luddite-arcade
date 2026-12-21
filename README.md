@@ -1,6 +1,12 @@
 # Luddite Arcade
 
-Playable browser showcase comparing **Opinionated AI (OAI)** on-demand CLI skill packs against **Traditional flat preloaded skills** across single-file HTML5 and Three.js arcade games built in Game Vibes Studio during Round 5.
+Playable browser showcase comparing **Opinionated AI (OAI)** on-demand CLI skill packs (`10` indexed skills, ~`5.5k` skill tokens) against **Traditional flat preloaded skills** (`49` preloaded skills, ~`73.4k` skill tokens) across `20` single-file HTML5 and Three.js arcade games (`40` playable builds) created in Game Vibes Studio during Round 5 (`R5`).
+
+## Round 5 Summary (20 Games, 40 Turns)
+
+- **Opinionated AI (OAI)**: `26,250,764` total tokens, `9,754.1s` build time, `500/500` total grade, `60.5` avg FPS, `0` runtime errors, `128` skill CLI calls, `17,328` total HTML lines.
+- **Traditional Flat Skills**: `29,711,605` total tokens, `11,186.9s` build time, `499/500` total grade, `58.1` avg FPS, `0` runtime errors, `18,300` total HTML lines.
+- **OAI vs Traditional Delta**: `-11.6%` fewer tokens (`-3,460,841`), `-12.8%` faster build time (`-1,432.8s`), `+1` quality point, `+2.4` avg FPS.
 
 ## Layout & Features
 
