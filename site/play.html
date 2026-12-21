@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play · Luddite Arcade</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #0f111a;
+    color: #c0caf5;
+    font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace;
+  }
+  .player-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .player-bar {
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 14px;
+    background: #171925;
+    border-bottom: 1px solid #323750;
+    font-size: 13px;
+  }
+  .bar-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .bar-link, .bar-btn, .bar-select {
+    background: #222638;
+    color: #c0caf5;
+    border: 1px solid #3a405e;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font: inherit;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .bar-link:hover, .bar-btn:hover {
+    border-color: #7aa2f7;
+  }
+  .title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .game-name {
+    font-weight: 700;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .arm-pill {
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .arm-pill.oai {
+    background: rgba(158, 206, 106, 0.16);
+    color: #9ece6a;
+    border: 1px solid rgba(158, 206, 106, 0.45);
+  }
+  .arm-pill.stock {
+    background: rgba(187, 154, 247, 0.16);
+    color: #bb9af7;
+    border: 1px solid rgba(187, 154, 247, 0.45);
+  }
+  #game-frame {
+    width: 100%;
+    flex: 1;
+    border: 0;
+    background: #0d0f17;
+  }
+  .error-box {
+    margin: auto;
+    padding: 24px;
+    border: 1px solid #f7768e;
+    border-radius: 10px;
+    background: #1a1b26;
+    max-width: 480px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="player-shell">
+  <header class="player-bar">
+    <div class="bar-group title-wrap">
+      <a class="bar-link" href="index.html">← Luddite Arcade</a>
+      <span class="game-name" id="game-title">Loading…</span>
+      <span class="arm-pill" id="arm-pill">OAI</span>
+    </div>
+    <div class="bar-group">
+      <select class="bar-select" id="theme-select" aria-label="Theme palette">
+        <option value="tokyo-night">Theme: Tokyo Night</option>
+        <option value="catppuccin-mocha">Theme: Catppuccin Mocha</option>
+        <option value="catppuccin-latte">Theme: Catppuccin Latte (Light)</option>
+      </select>
+      <a class="bar-btn" id="switch-arm" href="#">Switch Arm</a>
+      <button class="bar-btn" id="restart-btn" type="button">Reload</button>
+      <button class="bar-btn" id="fs-btn" type="button">Fullscreen</button>
+      <a class="bar-link" id="direct-link" href="#">Direct HTML</a>
+    </div>
+  </header>
+  <iframe id="game-frame" title="Luddite Arcade Player" allow="gamepad; fullscreen; autoplay"></iframe>
+</div>
+<script>
+const PALETTES = {
+  "tokyo-night": {
+    mode: "dark",
+    background: "#1a1b26", foreground: "#c0caf5", accent: "#7aa2f7", muted: "#414868",
+    red: "#f7768e", green: "#9ece6a", yellow: "#e0af68", blue: "#7aa2f7",
+    magenta: "#bb9af7", cyan: "#7dcfff", orange: "#ff9e64"
+  },
+  "catppuccin-mocha": {
+    mode: "dark",
+    background: "#1e1e2e", foreground: "#cdd6f4", accent: "#89b4fa", muted: "#45475a",
+    red: "#f38ba8", green: "#a6e3a1", yellow: "#f9e2af", blue: "#89b4fa",
+    magenta: "#cba6f7", cyan: "#94e2d5", orange: "#fab387"
+  },
+  "catppuccin-latte": {
+    mode: "light",
+    background: "#eff1f5", foreground: "#4c4f69", accent: "#1e66f5", muted: "#9ca0b0",
+    red: "#d20f39", green: "#40a02b", yellow: "#df8e1d", blue: "#1e66f5",
+    magenta: "#8839ef", cyan: "#179299", orange: "#fe640b"
+  }
+};
+
+const params = new URLSearchParams(location.search);
+const slug = (params.get("game") || "").replace(/[^a-z0-9-]/g, "");
+const arm = params.get("arm") === "stock" ? "stock" : "oai";
+const initialTheme = PALETTES[params.get("theme")] ? params.get("theme") : "tokyo-night";
+
+const frame = document.getElementById("game-frame");
+const themeSelect = document.getElementById("theme-select");
+const armPill = document.getElementById("arm-pill");
+const switchArm = document.getElementById("switch-arm");
+const directLink = document.getElementById("direct-link");
+const titleEl = document.getElementById("game-title");
+
+themeSelect.value = initialTheme;
+
+function buildGameUrl(themeKey) {
+  const paletteHash = "palette=" + encodeURIComponent(JSON.stringify(PALETTES[themeKey]));
+  return "games/" + slug + "-" + arm + "/index.html#" + paletteHash;
+}
+
+function focusGame() {
+  try { frame.focus(); frame.contentWindow && frame.contentWindow.focus(); } catch {}
+}
+
+if (!slug) {
+  document.querySelector(".player-shell").innerHTML =
+    '<div class="error-box"><h2>No game selected</h2><p><a href="index.html">Return to Luddite Arcade</a></p></div>';
+} else {
+  const otherArm = arm === "oai" ? "stock" : "oai";
+  armPill.textContent = arm === "oai" ? "OPINIONATED AI" : "TRADITIONAL SKILLS";
+  armPill.className = "arm-pill " + arm;
+  switchArm.textContent = arm === "oai" ? "Switch to Traditional" : "Switch to OAI";
+  switchArm.href = "play.html?game=" + encodeURIComponent(slug) + "&arm=" + otherArm + "&theme=" + encodeURIComponent(initialTheme);
+  directLink.href = buildGameUrl(initialTheme);
+  frame.src = buildGameUrl(initialTheme);
+  titleEl.textContent = slug;
+
+  fetch("data/games.json")
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      const entry = data && Array.isArray(data.games) && data.games.find(g => g.slug === slug);
+      if (entry) {
+        titleEl.textContent = entry.title;
+        document.title = entry.title + " (" + (arm === "oai" ? "OAI" : "Traditional") + ") · Luddite Arcade";
+      }
+    })
+    .catch(() => {});
+
+  frame.addEventListener("load", () => {
+    focusGame();
+  });
+  window.addEventListener("pointerdown", () => setTimeout(focusGame, 0));
+
+  themeSelect.addEventListener("change", () => {
+    const key = themeSelect.value;
+    switchArm.href = "play.html?game=" + encodeURIComponent(slug) + "&arm=" + otherArm + "&theme=" + encodeURIComponent(key);
+    directLink.href = buildGameUrl(key);
+    try {
+      frame.contentWindow.postMessage({ type: "vibes:palette", palette: PALETTES[key] }, location.origin);
+    } catch {}
+    frame.src = buildGameUrl(key);
+  });
+
+  document.getElementById("restart-btn").addEventListener("click", () => {
+    frame.src = buildGameUrl(themeSelect.value);
+  });
+
+  document.getElementById("fs-btn").addEventListener("click", () => {
+    if (!document.fullscreenElement) frame.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+}
+</script>
+</body>
+</html>

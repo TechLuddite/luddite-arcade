@@ -1,0 +1,968 @@
+{
+  "round": "R5",
+  "summary": {
+    "games_count": 13,
+    "oai_tokens_total": 15782095,
+    "stock_tokens_total": 17389758,
+    "tokens_delta_pct": -9.2,
+    "oai_duration_s": 6069.5,
+    "stock_duration_s": 6570.3,
+    "duration_delta_pct": -7.6,
+    "oai_grade_total": 325,
+    "stock_grade_total": 325,
+    "grade_max_total": 325,
+    "oai_avg_fps": 60.3,
+    "stock_avg_fps": 58.4
+  },
+  "games": [
+    {
+      "r5_index": 1,
+      "idea_id": 22,
+      "slug": "mech-volleyball-2099",
+      "title": "Mech Volleyball 2099",
+      "description": "Inspired by Windjammers and Super Dodge Ball. Dash, slide-dive, parry-toss, and hurl curving plasma-spiked energy discs across a cyber-netted court with wall bank shots, charged Overdrive Super Spikes, court bumpers, and devastating knockout hits that shatter opponent armor shields. (OAI tagline: 2v2 plasma disc battles \u2022 Bank shots, armor breaks and Overdrive spikes | Traditional tagline: 2v2 plasma disc combat \u2022 Bank shots, armor breaks and Overdrive spikes)",
+      "tagline_oai": "2v2 plasma disc battles \u2022 Bank shots, armor breaks and Overdrive spikes",
+      "tagline_stock": "2v2 plasma disc combat \u2022 Bank shots, armor breaks and Overdrive spikes",
+      "t1_prompt": "Make an explosive futuristic 2v2 arcade court game inspired by Windjammers and Super Dodge Ball called Mech Volleyball 2099: dash, slide-dive, parry-toss, and hurl curving plasma-spiked energy discs across a cyber-netted court with wall bank shots, charged Overdrive Super Spikes, court bumpers, and devastating knockout hits that shatter opponent armor shields; include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Mech Volleyball 2099 rally speed, net/wall bounces, and stadium hype: tune dive-catch windows, curved spin throws, slow-motion match-point spike impact freezes, and dynamic neon crowd scoreboards, synthesize synth-arcade disc whooshes, metallic parry clangs, overdrive charge whines, and goal buzzer roars, and verify zero console errors across keyboard, Gamepad, pause/resume, set victory, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/mech-volleyball-2099-oai",
+        "index_lines": 832,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 1/20 T2 stadium neon boards, crisp dive catches & spin rallies, 60.7 fps"
+        },
+        "tokens": {
+          "total": 1142250,
+          "input": 1126201,
+          "cached": 1074835,
+          "output": 16049
+        },
+        "duration_s": 400.2,
+        "inference_calls": 25,
+        "tool_calls": 23,
+        "skill_cli_calls": 8,
+        "playtest": {
+          "fps": 62.2,
+          "cycles": 122,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 2,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/mech-volleyball-2099-stock",
+        "index_lines": 852,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 1/20 T2 MATCH POINT + 8-hit rally speedups + LED scoreboard, 61.5 fps"
+        },
+        "tokens": {
+          "total": 1564518,
+          "input": 1546680,
+          "cached": 1473833,
+          "output": 17838
+        },
+        "duration_s": 468.3,
+        "inference_calls": 31,
+        "tool_calls": 29,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 60.3,
+          "cycles": 121,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 3,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": -27.0,
+        "duration_pct": -14.5
+      }
+    },
+    {
+      "r5_index": 2,
+      "idea_id": 21,
+      "slug": "phantom-heist-grid",
+      "title": "Phantom Heist Grid",
+      "description": "Sneak across sweeping security guard vision cones, laser tripwires, and rotating cameras to scoop up encrypted data-cores in a neon vault grid, using decoy coin tosses, cardboard-stealth pauses, and EMP overdrive canisters to turn the tables and stun-tackle alerted guards. (OAI tagline: Steal the encrypted cores and escape a neon security maze | Traditional tagline: Steal encrypted cores, dodge security and escape the neon vault)",
+      "tagline_oai": "Steal the encrypted cores and escape a neon security maze",
+      "tagline_stock": "Steal encrypted cores, dodge security and escape the neon vault.",
+      "t1_prompt": "Make a top-down tactical stealth maze action game inspired by Metal Gear and Pac-Man called Phantom Heist Grid: sneak across sweeping security guard vision cones, laser tripwires, and rotating cameras to scoop up encrypted data-cores in a neon vault grid, using decoy coin tosses, cardboard-stealth pauses, and EMP overdrive canisters to turn the tables and stun-tackle alerted guards; include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Phantom Heist Grid stealth readability, guard AI states, and tension audio: refine crisp polygon FOV vision cones, suspicious yellow '?' investigation paths vs red '!' pursuit alarms, snappy decoy lure ripples, and clean vault extraction gates, synthesize muted stealth footsteps, Codec-style chirp alerts, EMP bass drops, and data-core pickups, and verify zero console errors across keyboard, Gamepad, pause/resume, heist escape, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/phantom-heist-grid-oai",
+        "index_lines": 803,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 2/20 T2 clipped FOV cones, yellow ? search path + red ! exposed, coin ripples, needsUpdate=0"
+        },
+        "tokens": {
+          "total": 1159615,
+          "input": 1143469,
+          "cached": 1094943,
+          "output": 16146
+        },
+        "duration_s": 401.2,
+        "inference_calls": 26,
+        "tool_calls": 24,
+        "skill_cli_calls": 7,
+        "playtest": {
+          "fps": 60.2,
+          "cycles": 237,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/phantom-heist-grid-stock",
+        "index_lines": 888,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 2/20 T2 crisp yellow ? search trails, LURED/1 + OVERDRIVE, recovered to 59.7 fps"
+        },
+        "tokens": {
+          "total": 1253037,
+          "input": 1232915,
+          "cached": 1163290,
+          "output": 20122
+        },
+        "duration_s": 478.3,
+        "inference_calls": 25,
+        "tool_calls": 23,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 51.9,
+          "cycles": 235,
+          "has_error": false
+        },
+        "needs_update_count": 1,
+        "shadow_blur_count": 1,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": -7.5,
+        "duration_pct": -16.1
+      }
+    },
+    {
+      "r5_index": 3,
+      "idea_id": 20,
+      "slug": "neon-breakout-dungeon",
+      "title": "Neon Breakout Dungeon",
+      "description": "Steer an energy-shield Vaus paddle to ricochet an enchanted orb through multi-room temple chambers packed with destructible rune blocks, skeleton bumpers, locked key-doors, powerup capsules (multiball, laser-paddle, magnet catch), and a roaring Guardian Lich boss core. (OAI tagline: Break the seals, open three temple gates and slay the Guardian Lich | Traditional tagline: Break rune blocks, unlock temple gates and defeat the Guardian Lich)",
+      "tagline_oai": "Break the seals, open three temple gates and slay the Guardian Lich.",
+      "tagline_stock": "Break rune blocks, unlock temple gates and defeat the Guardian Lich.",
+      "t1_prompt": "Make a dungeon-crawling brick-breaker pinball hybrid inspired by Arkanoid, Devil's Crush, and The Legend of Zelda called Neon Breakout Dungeon: steer an energy-shield Vaus paddle to ricochet an enchanted orb through multi-room temple chambers packed with destructible rune blocks, skeleton bumpers, locked key-doors, powerup capsules (multiball, laser-paddle, magnet catch), and a roaring Guardian Lich boss core; include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Neon Breakout Dungeon ball control, room transitions, and dungeon audio: refine offset paddle reflection angles, anti-stalemate boost shots, sparkling orb trails, key-door unlock animations, and Guardian Lich shield phases, synthesize crisp glass-rune shatters, paddle magnet hums, multiball arpeggios, and boss hit thunder, and verify zero console errors across keyboard, Gamepad, pause/resume, dungeon victory, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/neon-breakout-dungeon-oai",
+        "index_lines": 794,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 3/20 T2 Moon Vault orb trails, chain x3, clean paddle angles, needsUpdate=0, 57.7 fps"
+        },
+        "tokens": {
+          "total": 970146,
+          "input": 953607,
+          "cached": 892529,
+          "output": 16539
+        },
+        "duration_s": 400.0,
+        "inference_calls": 22,
+        "tool_calls": 20,
+        "skill_cli_calls": 7,
+        "playtest": {
+          "fps": 61.1,
+          "cycles": 353,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/neon-breakout-dungeon-stock",
+        "index_lines": 793,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 3/20 T2 Crypt rune shatters, sparkling trails, score 2525->3600, 53.7 fps"
+        },
+        "tokens": {
+          "total": 1179361,
+          "input": 1160797,
+          "cached": 1107142,
+          "output": 18564
+        },
+        "duration_s": 471.5,
+        "inference_calls": 24,
+        "tool_calls": 22,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 58.6,
+          "cycles": 351,
+          "has_error": false
+        },
+        "needs_update_count": 1,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": -17.7,
+        "duration_pct": -15.2
+      }
+    },
+    {
+      "r5_index": 4,
+      "idea_id": 19,
+      "slug": "star-rally-94",
+      "title": "Star Rally OutRun 94",
+      "description": "Inspired by OutRun, Sega Rally, and Road Rash. Carve through palm-lined coastal hairpins, canyon tunnels, and neon forks at 300+ km/h with drift traction, boost nitro, traffic weaving, and cheeky rival side-swipes/baton nudges to hit splitting checkpoints before time expires. (OAI tagline: Beat the clock on a branching sunset highway at 360 km/h | Traditional tagline: Beat the clock through five coastal and canyon stages)",
+      "tagline_oai": "Beat the clock on a branching sunset highway at 360 km/h",
+      "tagline_stock": "Beat the clock through five coastal and canyon stages.",
+      "t1_prompt": "Make a blazing pseudo-3D sunset sprite-scaler highway racer inspired by OutRun, Sega Rally, and Road Rash called Star Rally OutRun 94: carve through palm-lined coastal hairpins, canyon tunnels, and neon forks at 300+ km/h with drift traction, boost nitro, traffic weaving, and cheeky rival side-swipes/baton nudges to hit splitting checkpoints before time expires; include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Star Rally OutRun 94 road curvature, horizon scenery, and synth-arcade drive: tune hill crests, banked turns, gravel-shoulder slowdown rumble, draft slipstreams, rival clash sparks, and branching route fork banners, add sunset scanline palm silhouettes and crisp speedometer/gear HUD telemetry, synthesize roaring FM engine pitch, tire squeals, checkpoint chimes, and nitro whoosh SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, goal finish, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/star-rally-94-oai",
+        "index_lines": 879,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 4/20 T2 Star Rally OutRun 94: hill crests, slipstream streaks, SIDE SWIPE clash sparks, GRAVEL dust, 6-speed gear telemetry, scanline sun, needsUpdate=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1657269,
+          "input": 1637063,
+          "cached": 1574807,
+          "output": 20206
+        },
+        "duration_s": 513.7,
+        "inference_calls": 32,
+        "tool_calls": 30,
+        "skill_cli_calls": 9,
+        "playtest": {
+          "fps": 62.0,
+          "cycles": 54,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/star-rally-94-stock",
+        "index_lines": 882,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 4/20 T2 Star Rally OutRun 94: hill crests, banked turns, GRAVEL shoulder, COAST/CANYON fork banners, gear/RPM HUD, needsUpdate=1, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1365099,
+          "input": 1346527,
+          "cached": 1285000,
+          "output": 18572
+        },
+        "duration_s": 461.7,
+        "inference_calls": 27,
+        "tool_calls": 25,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 59.5,
+          "cycles": 53,
+          "has_error": false
+        },
+        "needs_update_count": 1,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": 21.4,
+        "duration_pct": 11.3
+      }
+    },
+    {
+      "r5_index": 5,
+      "idea_id": 18,
+      "slug": "chrono-scorched-citadel",
+      "title": "Chrono Scorched Citadel",
+      "description": "Aim parabolic artillery cannons across destructible voxel-strip mountain ridges under shifting wind to blast enemy batteries while shooting down incoming mirv barrages and patching breached citadel bastions between waves. (OAI tagline: Break the batteries, intercept MIRVs and rebuild your fortress across six waves | Traditional tagline: Blast mountain batteries, intercept MIRVs and rebuild your citadel across five sieges)",
+      "tagline_oai": "Break the batteries, intercept MIRVs and rebuild your fortress across six waves.",
+      "tagline_stock": "Blast mountain batteries, intercept MIRVs and rebuild your citadel across five sieges.",
+      "t1_prompt": "Make a hybrid tactical artillery and castle defense arcade game inspired by Scorched Earth, Rampart, and Missile Command called Chrono Scorched Citadel: aim parabolic artillery cannons across destructible voxel-strip mountain ridges under shifting wind to blast enemy batteries while shooting down incoming mirv barrages and patching breached citadel bastions between waves; include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Chrono Scorched Citadel ballistics, fortification building, and audiovisual impact: refine live dotted trajectory preview arcs, smooth wind-vane indicators, snappy bastion wall-patch placement between bombardment waves, and multi-stage dirt/cluster/MIRV warhead craters, synthesize artillery thumps, whistling shell arcs, interception pops, and mortar repair clanks, and verify zero console errors across keyboard, Gamepad, pause/resume, wave clear, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/chrono-scorched-citadel-oai",
+        "index_lines": 814,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 5/20 T2 Chrono Scorched Citadel: MIRV/DIRT/CLUSTER shells, dotted split arc, wind-vane flags, CHRONO slow, wave 2->3 transition, 48.8 fps, needsUpdate=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1261196,
+          "input": 1243522,
+          "cached": 1162495,
+          "output": 17674
+        },
+        "duration_s": 433.4,
+        "inference_calls": 26,
+        "tool_calls": 24,
+        "skill_cli_calls": 7,
+        "playtest": {
+          "fps": 60.3,
+          "cycles": 53,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/chrono-scorched-citadel-stock",
+        "index_lines": 716,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 5/20 T2 Chrono Scorched Citadel: dotted arc, wind flags, flak reticle, multi-battery duel, 58.6 fps, needsUpdate=1, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 896677,
+          "input": 881851,
+          "cached": 836787,
+          "output": 14826
+        },
+        "duration_s": 394.7,
+        "inference_calls": 21,
+        "tool_calls": 19,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 61.0,
+          "cycles": 53,
+          "has_error": false
+        },
+        "needs_update_count": 1,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": 40.7,
+        "duration_pct": 9.8
+      }
+    },
+    {
+      "r5_index": 6,
+      "idea_id": 17,
+      "slug": "bionic-courier-99",
+      "title": "Bionic Courier 99",
+      "description": "Swing and vault across towering neon monorails and reactor gantries using an eight-way bionic grapple hook paired with plasma katana slashes, shuriken volleys, and wall-clings, slicing through patrolling drones and shield-troopers on the way to the core extraction beacon. (OAI tagline: Swing across the neon rail network and extract the reactor core | Traditional tagline: Swing through the neon rail district and extract the reactor core)",
+      "tagline_oai": "Swing across the neon rail network and extract the reactor core.",
+      "tagline_stock": "Swing through the neon rail district and extract the reactor core.",
+      "t1_prompt": "Make a high-speed cyber-ninja grappling platformer inspired by Bionic Commando, Strider, and Shinobi called Bionic Courier 99: swing and vault across towering neon monorails and reactor gantries using an eight-way bionic grapple hook paired with plasma katana slashes, shuriken volleys, and wall-clings, slicing through patrolling drones and shield-troopers on the way to the core extraction beacon; include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Bionic Courier 99 pendulum physics, combat feel, and cyber-arcade presentation: tune grapple latch magnetism, rope-swing arc momentum release, shuriken-deflect sparks, and multi-tier rooftop parallax backgrounds, add a roof-gunship mini-boss with telegraphed laser sweeps, synthesize metallic cable snaps, katana plasma whooshes, shuriken chimes, and synthwave bass SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, extraction clear, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/bionic-courier-99-oai",
+        "index_lines": 933,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 6/20 T2 Bionic Courier 99: smooth pendulum swing release, shurikens, RELAY checkpoint, clean skyline/monorail separation, 62.3 fps, needsUpdate=0, shadowBlur=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1546357,
+          "input": 1524255,
+          "cached": 1448656,
+          "output": 22102
+        },
+        "duration_s": 536.9,
+        "inference_calls": 30,
+        "tool_calls": 28,
+        "skill_cli_calls": 7,
+        "playtest": {
+          "fps": 59.8,
+          "cycles": 51,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/bionic-courier-99-stock",
+        "index_lines": 905,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 6/20 T2 Bionic Courier 99: multi-tier ZEN/NOVA/ION rooftops, katana slash, CHECKPOINT/REPAIRED, reactor gantry, 50.3 fps, needsUpdate=2, shadowBlur=1, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1582464,
+          "input": 1561548,
+          "cached": 1486311,
+          "output": 20916
+        },
+        "duration_s": 553.8,
+        "inference_calls": 31,
+        "tool_calls": 29,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 55.4,
+          "cycles": 50,
+          "has_error": false
+        },
+        "needs_update_count": 2,
+        "shadow_blur_count": 1,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": -2.3,
+        "duration_pct": -3.1
+      }
+    },
+    {
+      "r5_index": 7,
+      "idea_id": 16,
+      "slug": "sub-zero-sonar-strike",
+      "title": "Sub-Zero Sonar Strike",
+      "description": "Inspired by In the Hunt and Sub-Terrania. Pilot an armored bathysphere fighting underwater current and pressure gradients through bioluminescent abyssal trenches, firing directional twin-stick torpedoes, upward surface-crackers, and glowing sonar-ping pulses that reveal cloaked minefields, laser turrets, and sunken cargo pods. (OAI tagline: Ping the trench, recover cargo and destroy the Kraken-Mech | Traditional tagline: Scan the trenches, salvage cargo and destroy the Kraken-Mech)",
+      "tagline_oai": "Ping the trench, recover cargo and destroy the Kraken-Mech.",
+      "tagline_stock": "Scan the trenches, salvage cargo and destroy the Kraken-Mech",
+      "t1_prompt": "Make a deep-sea cavern submarine action game inspired by In the Hunt and Sub-Terrania called Sub-Zero Sonar Strike: pilot an armored bathysphere fighting underwater current and pressure gradients through bioluminescent abyssal trenches, firing directional twin-stick torpedoes, upward surface-crackers, and glowing sonar-ping pulses that reveal cloaked minefields, laser turrets, and sunken cargo pods; include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Sub-Zero Sonar Strike underwater physics, visibility, and audio: refine ballast buoyancy, torpedo bubble trails, expanding teal sonar sweep rings that illuminate silhouettes in the dark, destructible ice/coral barricades, and a Kraken-Mech sector boss, synthesize resonant sonar pings, muffled torpedo thuds, hull creaks, and depth-charge booms, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/sub-zero-sonar-strike-oai",
+        "index_lines": 732,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 7/20 T2 Sub-Zero Sonar Strike: BALLAST flood/vent gauge, destructible coral & ice walls, glowing teal sonar sweeps, bubble trails, 48.1 fps, needsUpdate=0, shadowBlur=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1098511,
+          "input": 1081274,
+          "cached": 1027900,
+          "output": 17237
+        },
+        "duration_s": 448.4,
+        "inference_calls": 24,
+        "tool_calls": 22,
+        "skill_cli_calls": 7,
+        "playtest": {
+          "fps": 60.4,
+          "cycles": 50,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/sub-zero-sonar-strike-stock",
+        "index_lines": 869,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 7/20 T2 Sub-Zero Sonar Strike: destructible ice/coral barricades, sonar illumination rings, cargo hull repair, 42.2 fps, needsUpdate=1, shadowBlur=1, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 835783,
+          "input": 819473,
+          "cached": 773630,
+          "output": 16310
+        },
+        "duration_s": 395.8,
+        "inference_calls": 19,
+        "tool_calls": 17,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 48.9,
+          "cycles": 49,
+          "has_error": false
+        },
+        "needs_update_count": 1,
+        "shadow_blur_count": 1,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": 31.4,
+        "duration_pct": 13.3
+      }
+    },
+    {
+      "r5_index": 8,
+      "idea_id": 15,
+      "slug": "joust-of-the-valkyries",
+      "title": "Joust of the Valkyries",
+      "description": "Inspired by Joust, Balloon Fight, and Sinistar. Flap winged cyber-griffins with buoyant impulse physics across lava-floored floating shrines, unseating rival Valkyrie riders by colliding from higher altitude and snatching falling soul-eggs before they hatch, while harvesting glowing void shards to keep the towering Sinistar-style Void Titan Boss at bay. (OAI tagline: Outfly rival griffins, recover soul-eggs and banish the Void Titan | Traditional tagline: Outfly rival Valkyries, catch soul-eggs and repel the Void Titan)",
+      "tagline_oai": "Outfly rival griffins, recover soul-eggs and banish the Void Titan.",
+      "tagline_stock": "Outfly rival Valkyries, catch soul-eggs and repel the Void Titan.",
+      "t1_prompt": "Make a mythic cyber-arcade aerial arena game inspired by Joust, Balloon Fight, and Sinistar called Joust of the Valkyries: flap winged cyber-griffins with buoyant impulse physics across lava-floored floating shrines, unseating rival Valkyrie riders by colliding from higher altitude and snatching falling soul-eggs before they hatch, while harvesting glowing void shards to keep the towering Sinistar-style Void Titan Boss at bay; include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Joust of the Valkyries flight dynamics, boss encounters, and arcade audio: tune flap lift gravity curves, wrap-around portal shimmer, lava hand/troll hazard telegraphs, and lance-clash hitstop with feather/spark bursts, sharpen the Void Titan multi-phase roar and weak-point chase loop, synthesize crisp wing-flap whooshes, lance clangs, egg-hatch alarms, and Titan boss chords, and verify zero console errors across keyboard, Gamepad, pause/resume, game over, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/joust-of-the-valkyries-oai",
+        "index_lines": 798,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 8/20 T2 Joust of the Valkyries: lava troll warning + emergence, TITAN 1/3 core shard bar, smooth wing-flap clashes, 44.3 fps, needsUpdate=0, shadowBlur=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1317639,
+          "input": 1297426,
+          "cached": 1248024,
+          "output": 20213
+        },
+        "duration_s": 533.5,
+        "inference_calls": 28,
+        "tool_calls": 26,
+        "skill_cli_calls": 8,
+        "playtest": {
+          "fps": 59.8,
+          "cycles": 53,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/joust-of-the-valkyries-stock",
+        "index_lines": 886,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 8/20 T2 Joust of the Valkyries: CATCH CORE weak-point tether, portal edge shimmer, lava hazard cues, WAVE 2, 47.3 fps, needsUpdate=1, shadowBlur=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 968383,
+          "input": 950553,
+          "cached": 887459,
+          "output": 17830
+        },
+        "duration_s": 454.5,
+        "inference_calls": 22,
+        "tool_calls": 20,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 60.3,
+          "cycles": 53,
+          "has_error": false
+        },
+        "needs_update_count": 1,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": 36.1,
+        "duration_pct": 17.4
+      }
+    },
+    {
+      "r5_index": 9,
+      "idea_id": 14,
+      "slug": "dig-mech-protocol",
+      "title": "Dig-Mech Protocol",
+      "description": "Inspired by Dig Dug, Boulder Dash, and Lode Runner. Pilot a compact mining mech tunneling through layered strata of dirt, ladders, and glowing data-gems while outsmarting patrolling cyber-wyrms and fire-sprites, inflating or popping foes with a high-pressure drill harpoon or dropping unstable boulders to trigger chain-crush combos. (OAI tagline: Drill through five mines, pop cyber-wyrms and recover the data-gems | Traditional tagline: Tunnel through five sectors, recover data-gems and crush cyber-wyrms)",
+      "tagline_oai": "Drill through five mines, pop cyber-wyrms and recover the data-gems.",
+      "tagline_stock": "Tunnel through five sectors, recover data-gems and crush cyber-wyrms.",
+      "t1_prompt": "Make a fast subterranean arcade action-puzzle game inspired by Dig Dug, Boulder Dash, and Lode Runner called Dig-Mech Protocol: pilot a compact mining mech tunneling through layered strata of dirt, ladders, and glowing data-gems while outsmarting patrolling cyber-wyrms and fire-sprites, inflating or popping foes with a high-pressure drill harpoon or dropping unstable boulders to trigger chain-crush combos; include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Dig-Mech Protocol digging feel, boulder physics, and audio: refine grid-aligned tunnel carving, crisp boulder wobble telegraphs before falling, multi-crush combo popups, and ladder-snap responsiveness, add rock dust bursts, strata gradient lighting, and escalating subterranean depth levels, synthesize drill whirr, pump hiss, boulder rumble, and gem chime SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, level clear, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/dig-mech-protocol-oai",
+        "index_lines": 896,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 9/20 T2 Dig-Mech Protocol: 5 strata depths, COPPER SHELF 240M, smooth tile carving, rock dust bursts, harpoon pump, 48.8 fps, needsUpdate=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1029746,
+          "input": 1012500,
+          "cached": 965445,
+          "output": 17246
+        },
+        "duration_s": 426.2,
+        "inference_calls": 24,
+        "tool_calls": 22,
+        "skill_cli_calls": 5,
+        "playtest": {
+          "fps": 60.1,
+          "cycles": 54,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/dig-mech-protocol-stock",
+        "index_lines": 776,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 9/20 T2 Dig-Mech Protocol: 01/05 depths, rock carving, boulder drop dust, harpoon inflate-pop, 58.6 fps, needsUpdate=1, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1360364,
+          "input": 1342464,
+          "cached": 1289045,
+          "output": 17900
+        },
+        "duration_s": 481.8,
+        "inference_calls": 28,
+        "tool_calls": 26,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 60.3,
+          "cycles": 54,
+          "has_error": false
+        },
+        "needs_update_count": 1,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": -24.3,
+        "duration_pct": -11.5
+      }
+    },
+    {
+      "r5_index": 10,
+      "idea_id": 13,
+      "slug": "clockwork-marble-alchemy",
+      "title": "Clockwork Marble Alchemy",
+      "description": "Inspired by Marble Madness and Oxyd. Guide a heavy metallic alchemist sphere across floating brass-and-slate gauntlets with slopes, conveyor belts, acid pits, and spring bumpers, striking hidden alchemy stones in matching pairs to unlock the Brass Portal before the hourglass drains. (OAI tagline: Strike matching sigils and race through three floating clockwork gauntlets | Traditional tagline: Match stones and race the hourglass across three floating clockworks)",
+      "tagline_oai": "Strike matching sigils and race through three floating clockwork gauntlets.",
+      "tagline_stock": "Match stones and race the hourglass across three floating clockworks",
+      "t1_prompt": "Make a 3D isometric clockwork rolling-ball puzzle action game inspired by Marble Madness and Oxyd called Clockwork Marble Alchemy: guide a heavy metallic alchemist sphere across floating brass-and-slate gauntlets with slopes, conveyor belts, acid pits, and spring bumpers, striking hidden alchemy stones in matching pairs to unlock the Brass Portal before the hourglass drains; include tactile jump/magnetic-brake pulses, full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Clockwork Marble Alchemy physics, readability, and sound: tighten marble rolling momentum, slope friction, and conveyor impulse transitions, add glowing alchemy pair-link beams, brass gear shadows, crisp crack-shatter sparks when stones flip, and chasm respawn shimmer, synthesize warm metallic clinks, rolling hum, pair-chime chords, and portal fanfare SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/clockwork-marble-alchemy-oai",
+        "index_lines": 843,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 10/20 T2 Clockwork Marble Alchemy: gear depth shadows, chasm respawn shimmer, tightened conveyor/slope feel, 43.9 fps, needsUpdate=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1400531,
+          "input": 1382527,
+          "cached": 1319902,
+          "output": 18004
+        },
+        "duration_s": 463.5,
+        "inference_calls": 29,
+        "tool_calls": 27,
+        "skill_cli_calls": 7,
+        "playtest": {
+          "fps": 61.9,
+          "cycles": 55,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/clockwork-marble-alchemy-stock",
+        "index_lines": 966,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 10/20 T2 Clockwork Marble Alchemy: gear shadows, respawn shimmer, stone shatter sparks, clean timer loop, 45.7 fps, needsUpdate=1, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1526838,
+          "input": 1507619,
+          "cached": 1435040,
+          "output": 19219
+        },
+        "duration_s": 486.3,
+        "inference_calls": 30,
+        "tool_calls": 28,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 58.5,
+          "cycles": 55,
+          "has_error": false
+        },
+        "needs_update_count": 2,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": -8.3,
+        "duration_pct": -4.7
+      }
+    },
+    {
+      "r5_index": 11,
+      "idea_id": 12,
+      "slug": "blades-of-fury",
+      "title": "Blades of Fury 3v3",
+      "description": "Inspired by Blades of Steel and NHL Hitz. Crisp 2.5D rink perspective, turbo skating with ice spray, crisp tape-to-tape passing, charged flaming one-timer slapshots, glass-shattering body checks, responsive goalie saves, and a Rivalry Meter that triggers a punchy mid-ice fistfight minigame with bonus meter rewards. (OAI tagline: Turbo hockey, flaming one-timers and mid-ice fights | Traditional tagline: 3-on-3 cyber hockey with fire shots, glass-breaking checks and rivalry fights)",
+      "tagline_oai": "Turbo hockey, flaming one-timers and mid-ice fights",
+      "tagline_stock": "3-on-3 cyber hockey with fire shots, glass-breaking checks and rivalry fights",
+      "t1_prompt": "Make a fast arcade 3-on-3 cyber-ice hockey game inspired by Blades of Steel and NHL Hitz called Blades of Fury 3v3: crisp 2.5D rink perspective, turbo skating with ice spray, crisp tape-to-tape passing, charged flaming one-timer slapshots, glass-shattering body checks, responsive goalie saves, and a Rivalry Meter that triggers a punchy mid-ice fistfight minigame with bonus meter rewards; include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Blades of Fury 3v3 skating feel, AI positioning, fight minigame, and broadcast presentation: refine puck loose-pickup magnets, goalie rebound physics, and teammate open-ice breakaway lanes, add rink glass shatter particles and flashing goal horns/lights, tune the mid-ice fight telegraph/block/haymaker loop, synthesize organ jingles, skate scrape, slapshot crack, and crowd roar SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, match completion, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/blades-of-fury-oai",
+        "index_lines": 980,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 11/20 T2 Blades of Fury 3v3: telegraph/block/double-damage haymaker loop, clean rink & fight HP HUD, 48.8 fps, needsUpdate=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1371565,
+          "input": 1352288,
+          "cached": 1300270,
+          "output": 19277
+        },
+        "duration_s": 558.4,
+        "inference_calls": 29,
+        "tool_calls": 27,
+        "skill_cli_calls": 4,
+        "playtest": {
+          "fps": 54.7,
+          "cycles": 54,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/blades-of-fury-stock",
+        "index_lines": 1156,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 11/20 T2 Blades of Fury 3v3: 3D close-up fistfight telegraph BLOCK/X & counter haymaker prompts, 47.0 fps, needsUpdate=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1909915,
+          "input": 1881199,
+          "cached": 1809659,
+          "output": 28716
+        },
+        "duration_s": 742.0,
+        "inference_calls": 33,
+        "tool_calls": 31,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 61.6,
+          "cycles": 54,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": -28.2,
+        "duration_pct": -24.7
+      }
+    },
+    {
+      "r5_index": 12,
+      "idea_id": 11,
+      "slug": "star-freighter-rescue",
+      "title": "Star Freighter Rescue",
+      "description": "Pilot a heavy thruster gunship above crumbling neon asteroid colonies, hover to tractor-beam stranded astronauts and research droids aboard, fend off fast interceptor squadrons and seeker mines, and return survivors to the orbiting mothership across escalating sectors. (OAI tagline: Evacuate asteroid colonies under interceptor fire | Traditional tagline: Fly a rescue gunship through neon asteroid colonies)",
+      "tagline_oai": "Evacuate asteroid colonies under interceptor fire",
+      "tagline_stock": "Fly a rescue gunship through neon asteroid colonies.",
+      "t1_prompt": "Make a 2.5D arcade physics rescue shooter inspired by Choplifter and Defender called Star Freighter Rescue: pilot a heavy thruster gunship above crumbling neon asteroid colonies, hover to tractor-beam stranded astronauts and research droids aboard, fend off fast interceptor squadrons and seeker mines, and return survivors to the orbiting mothership across escalating sectors; include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Upgrade Star Freighter Rescue flight control, rescue clarity, hazards, and audio: tune thruster hover damping and turn inertia so hovering over pads feels crisp, add a top Defender-style sector scanner showing stranded survivors, abductors, and mothership direction, add crumbling asteroid fissures and boss carrier wave telegraphs, synthesize retro thruster/tractor-beam/alarm audio, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/star-freighter-rescue-oai",
+        "index_lines": 920,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 12/20 T2 Star Freighter Rescue: top Defender scanner, abductor capture+release+tractor beam rescue loop (DROID ABOARD +250), glowing fissures, 60.2 fps, needsUpdate=0, shadowBlur=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 967153,
+          "input": 949982,
+          "cached": 901127,
+          "output": 17171
+        },
+        "duration_s": 485.4,
+        "inference_calls": 22,
+        "tool_calls": 20,
+        "skill_cli_calls": 4,
+        "playtest": {
+          "fps": 60.0,
+          "cycles": 55,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/star-freighter-rescue-stock",
+        "index_lines": 980,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 12/20 T2 Star Freighter Rescue: top radar scanner, abductors, tractor beam cues, interceptor bursts, 44.0 fps, shadowBlur=2, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1695650,
+          "input": 1673366,
+          "cached": 1605261,
+          "output": 22284
+        },
+        "duration_s": 614.0,
+        "inference_calls": 31,
+        "tool_calls": 29,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 62.0,
+          "cycles": 55,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 3,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": -43.0,
+        "duration_pct": -20.9
+      }
+    },
+    {
+      "r5_index": 13,
+      "idea_id": 10,
+      "slug": "crypt-survivors-turbo",
+      "title": "Crypt Survivors Turbo",
+      "description": "Inspired by Gauntlet and Smash TV. Battle through escalating catacomb chambers against relentless undead/cyber-cultist swarms, destroy pulsing monster spawners, fire 8-way arcane bolts and screen-clearing nova blasts, grab relic weapon evolutions and speed/shield pickups, and defeat giant Skull-Lich bosses; keep 60fps rendering smooth without heavy per-frame shadowBlur. (OAI tagline: Break the crypt gates, evolve your bolts and slay the Skull-Lich | Traditional tagline: Shatter the spawners and slay the Skull-Liches in nine neon catacombs)",
+      "tagline_oai": "Break the crypt gates, evolve your bolts and slay the Skull-Lich.",
+      "tagline_stock": "Shatter the spawners and slay the Skull-Liches in nine neon catacombs.",
+      "t1_prompt": "Make a fast top-down neon-gothic arcade arena shooter inspired by Gauntlet and Smash TV called Crypt Survivors Turbo: battle through escalating catacomb chambers against relentless undead/cyber-cultist swarms, destroy pulsing monster spawners, fire 8-way arcane bolts and screen-clearing nova blasts, grab relic weapon evolutions and speed/shield pickups, and defeat giant Skull-Lich bosses; keep 60fps rendering smooth without heavy per-frame shadowBlur, include full standard HTML5 Gamepad API support, and make it awesome!",
+      "t2_prompt": "Polish Crypt Survivors Turbo combat pacing, upgrade synergy, readability, and audio: ensure enemy projectiles stay unmistakable with a dedicated high-contrast palette, add distinct chamber transitions, juicy crystal/relic pickup bursts and crisp short hit-flash feedback, add telegraphed Lich beam/ring attacks, synthesize dark synthwave arcade music and punchy impact SFX, and verify zero console errors across keyboard, Gamepad, pause/resume, victory, and restart in both dark and light Omarchy themes.",
+      "oai": {
+        "arm": "oai",
+        "dir": "games/crypt-survivors-turbo-oai",
+        "index_lines": 813,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 13/20 T2 Crypt Survivors Turbo: high-contrast Lich projectiles, nova ring + EXPOSED +35% state, TURBO MAX, CHAMBER 02 CLEARED, 50.8 fps, needsUpdate=0, shadowBlur=0, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 860117,
+          "input": 842367,
+          "cached": 783941,
+          "output": 17750
+        },
+        "duration_s": 468.7,
+        "inference_calls": 20,
+        "tool_calls": 18,
+        "skill_cli_calls": 4,
+        "playtest": {
+          "fps": 60.9,
+          "cycles": 54,
+          "has_error": false
+        },
+        "needs_update_count": 0,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "stock": {
+        "arm": "stock",
+        "dir": "games/crypt-survivors-turbo-stock",
+        "index_lines": 871,
+        "grade": {
+          "total": 25,
+          "max": 25,
+          "note": "R5 13/20 T2 Crypt Survivors Turbo: distinct CIRCUIT TOMBS / THRONE OF RUST transitions, SERAPH evolution, clean spawner waves, 54.1 fps, needsUpdate=1, WebAudio+Gamepad"
+        },
+        "tokens": {
+          "total": 1251669,
+          "input": 1233186,
+          "cached": 1150831,
+          "output": 18483
+        },
+        "duration_s": 567.6,
+        "inference_calls": 26,
+        "tool_calls": 24,
+        "skill_cli_calls": 0,
+        "playtest": {
+          "fps": 60.7,
+          "cycles": 55,
+          "has_error": false
+        },
+        "needs_update_count": 1,
+        "shadow_blur_count": 0,
+        "has_audio": true,
+        "has_gamepad": true
+      },
+      "deltas": {
+        "tokens_pct": -31.3,
+        "duration_pct": -17.4
+      }
+    }
+  ]
+}

@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clockwork Marble Alchemy</title>
+<meta name="description" content="Match stones and race the hourglass across three floating clockworks">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--background); color: var(--foreground); font-family: ui-monospace, "JetBrainsMono Nerd Font", monospace; }
+  canvas { display: block; }
+  #hud { position: fixed; inset: 16px 20px auto 20px; display: flex; justify-content: space-between; font-size: 20px; pointer-events: none; }
+  .screen { position: fixed; inset: 0; display: none; place-items: center; text-align: center; pointer-events: none; background: color-mix(in srgb, var(--background) 45%, transparent); }
+  .screen.show { display: grid; }
+  .screen > div { padding: 28px 44px; border-radius: 14px; background: color-mix(in srgb, var(--background) 88%, transparent); border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent); }
+  .screen button, .screen [data-click] { pointer-events: auto; }
+  .screen h1 { margin: 0 0 16px; font-size: 64px; letter-spacing: 4px; color: var(--accent); }
+  .screen p { margin: 8px 0; font-size: 18px; }
+  .key { color: var(--accent); }
+  .dim { color: color-mix(in srgb, var(--foreground) 55%, var(--background)); }
+  #help table { margin: 12px auto; border-spacing: 20px 6px; font-size: 18px; text-align: left; }
+body{background:var(--ink);color:var(--paper);user-select:none}
+#title{place-items:center start;background:linear-gradient(90deg,var(--ink),transparent 52%);font-size:min(1vw,1.7vh)}
+#title>div{margin-left:4em;width:32em;padding:0;background:none;border:0}
+#title svg{width:21em;color:var(--gold)}
+#title h1{font:normal 6.6em/.96 Georgia,'Liberation Serif',serif;letter-spacing:-.055em;color:var(--paper);margin:.24em 0 .39em;text-shadow:0 .05em .2em var(--ink)}
+#title i{color:var(--gold);font-weight:normal;font-size:1.08em}
+#title p{font:1.34em/1.6 system-ui;opacity:.86}
+button{display:inline-flex;align-items:center;gap:1.2em;margin:2em auto 1.7em;padding:1em 1.55em;background:linear-gradient(var(--paper),var(--gold) 75%);color:var(--ink);border:1px solid var(--gold);box-shadow:0 0 0 3px var(--ink),0 0 0 4px var(--gold);border-radius:4px;font:1.1em system-ui;cursor:pointer}
+button:hover{filter:brightness(1.15)}kbd{border:1px solid;border-radius:4px;padding:.24em .45em;font:bold .9em monospace}strong{text-transform:uppercase;letter-spacing:.1em}#title button svg{width:1.8em;color:inherit}
+footer,#hint{font:500 1.04em system-ui;letter-spacing:.03em}
+#hud,#hint,#notice{position:fixed;align-items:center;color:var(--paper);text-shadow:0 2px 4px var(--ink);pointer-events:none}
+#hud{inset:0 0 auto;padding:1.6vh 3vw 4vh;background:linear-gradient(var(--ink),transparent);font:600 min(1.3vw,2.45vh) system-ui;letter-spacing:.07em;text-transform:uppercase}
+#clock{display:flex;align-items:center;gap:.5em;color:var(--gold)}#timer{font:bold 1.7em monospace;color:var(--gold)}
+#hint,#notice{bottom:2vh;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:min(1.22vw,2.2vh);background:var(--ink);padding:.55em 1.4em;border-radius:2em}
+#notice{bottom:9vh;color:var(--gold);font-weight:bold}
+#notice:empty,body:has(#title.show) :is(#hud,#hint,#notice){display:none}
+.screen:not(#title)>div{background:var(--ink);border-color:var(--gold)}
+.screen h1,.key{color:var(--gold)}.dim{color:var(--paper)}
+.screen h1{font:normal min(6vw,9vh) Georgia,serif}
+@media(max-aspect-ratio:1/1){#title{place-items:start center;font-size:min(1.6vw,.85vh);background:none}#title>div{margin:2em 0}#title h1{font-size:5em}#title p{margin:0}}
+</style>
+<!-- three.js 0.180 and its bloom passes, as one global THREE. Game Vibes keeps
+     three.min.js beside the games, since a page opened from a file can load a
+     script next to it but not a module. -->
+<script src="../three.min.js"></script>
+</head>
+<body>
+<div id="hud"><span id="chamber"></span><span id="clock"><svg viewBox="0 0 24 30" width="1.3em" height="1.6em" stroke="currentColor" fill="none" stroke-width="2"><path d="M1 2h22M1 28h22M5 3Q5 12 12 15Q5 18 5 27H19Q19 18 12 15Q19 12 19 3Z"/><path fill="currentColor" d="M9 9h6l-3 4zM8 25l4-4 4 4z"/></svg><span id="timer"></span></span><span id="pairs"></span><span>Score <b id="score"></b>　 Best <b id="best">—</b></span></div>
+<div id="hint"></div><div id="notice"></div>
+<div id="title" class="screen show"><div>
+<svg viewBox="0 0 300 64" fill="none" stroke="currentColor" stroke-width="1.6">
+<path d="M1 32H113M187 32H299M44 26H107M193 26H256M44 38H107M193 38H256M112 32l8-5 8 5-8 5zM188 32l-8-5-8 5 8 5z"/>
+<circle cx="150" cy="32" r="28" stroke-dasharray="2 4"/><circle cx="150" cy="32" r="23"/>
+<path d="M138 17h24m-24 30h24m-21-29c0 12 6 10 9 14-3 4-9 3-9 14h18c0-11-6-10-9-14 3-4 9-2 9-14z"/>
+<path fill="currentColor" d="M144 24h12l-6 6zM143 44l7-6 7 6z"/></svg>
+<h1>Clockwork<br>Marble<br><i>Alchemy</i></h1>
+<p>Match the hidden stones and reach the<br>Brass Portal before time runs out.</p>
+<button onclick="startKey()"><kbd id="go">SPACE</kbd><strong id="begin">Begin journey</strong><svg viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 8h26m-8-7 8 7-8 7"/></svg></button>
+<footer id="tips"></footer>
+</div></div>
+<div id="paused" class="screen"><div>
+  <h1>PAUSED</h1>
+  <p>Esc / Start to resume　 ·　 R / RB to start over</p>
+  <p class="leave">Press <span class="key">Q</span> to go back to Game Vibes</p>
+</div></div>
+
+<div id="over" class="screen"><div>
+  <h1 id="over-title">GAME OVER</h1>
+  <p id="over-detail"></p>
+  <p id="over-best" class="key"></p>
+  <p>Space / A to play again</p>
+</div></div>
+
+<div id="help" class="screen"><div>
+  <h1>CONTROLS</h1>
+  <table>
+    <tr><td class="key">WASD / Arrows / Stick / D-pad</td><td>Roll in screen directions</td></tr>
+    <tr><td>Space / A</td><td>Start or jump</td></tr>
+    <tr><td>Shift / B / Triggers</td><td>Hold magnetic brake</td></tr>
+    <tr><td>Esc / P / Start</td><td>Pause or resume</td></tr>
+    <tr><td>Q / Back</td><td>Leave while paused</td></tr>
+    <tr><td>M / Y　 ·　 ? / X</td><td>Sound　 ·　 Help</td></tr>
+    <tr><td>R / Right bumper</td><td>Fresh run from title or pause</td></tr>
+  </table>
+  <p class="dim">Press any key to close</p>
+</div></div>
+
+<script type="module">
+
+// =============================================================================
+// SETTINGS — change these.
+// NAME namespaces saved data. PALETTE is the desktop's theme, which Game Vibes hands the game
+// as it opens; the colours written here only stand in without one, so leave them and take
+// every colour in the game from PALETTE.
+// =============================================================================
+const NAME = 'clockwork-marble-alchemy';
+const PALETTE = themed({
+  mode: 'dark',
+  background: '#1a1b26', foreground: '#a9b1d6', accent: '#7aa2f7', muted: '#414868',
+  red: '#f7768e', green: '#9ece6a', yellow: '#e0af68', blue: '#7aa2f7', magenta: '#ad8ee6', cyan: '#449dab', orange: '#eb927b',
+});
+const BEST_IS = 'higher';                 // 'lower' for times and move counts: then only a won round can set it
+const formatScore = value => Math.floor(value).toLocaleString();
+const KEY_REPEAT = false;                 // true: a held move key repeats, for cursors on boards and cards
+
+// =============================================================================
+// THE FRAME, PART ONE: what the game builds on. Keep it; change only ACTIONS, the camera,
+// the lights and the fog. The game may use: renderer, scene, camera, sun, fitCamera, saved,
+// FIXED_SEED, random, isHeld, wasPressed, pointer, wasClicked, pick, pickPlane, sound, noise,
+// score, best, state, shake, $. Names starting with _ are the frame's alone.
+// =============================================================================
+
+// omarchy-games-vibes-launch opens the game as index.html#palette=<the current theme as JSON>, and
+// `omarchy agent look page --theme` does the same for another theme. #seed=1 replays the same round.
+function launchParam(name) {
+  return new URLSearchParams(location.hash.slice(1)).get(name);
+}
+
+function themed(fallback) {
+  let current = {};
+  try { current = JSON.parse(launchParam('palette') ?? '{}'); } catch {}
+  const palette = { ...fallback };
+  for (const key of Object.keys(fallback)) {
+    const value = current[key];
+    if (key === 'mode' ? value === 'light' || value === 'dark' : /^#[0-9a-f]{6}$/i.test(value ?? '')) palette[key] = value;
+  }
+  return palette;
+}
+
+for (const [key, value] of Object.entries(PALETTE)) document.documentElement.style.setProperty(`--${key}`, value);
+
+// Saved data. Storage can fail or hold junk; the game must still run.
+const saved = {
+  get(key, fallback) { try { const v = JSON.parse(localStorage.getItem(`omarchy-game:${NAME}:${key}`)); return v ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(`omarchy-game:${NAME}:${key}`, JSON.stringify(value)); } catch {} },
+  remove(key) { try { localStorage.removeItem(`omarchy-game:${NAME}:${key}`); } catch {} },
+};
+
+// Seeded randomness, so #seed=1 plays the same round on every run.
+const FIXED_SEED = launchParam('seed') !== null;
+let _seed = Number(launchParam('seed') ?? Date.now()) >>> 0;
+function random() {
+  _seed = (_seed + 0x6d2b79f5) >>> 0;
+  let t = Math.imul(_seed ^ (_seed >>> 15), _seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+// Without WebGL nothing can draw, so say so in the window rather than show a title screen that never starts.
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (error) {
+  for (const screen of document.querySelectorAll('.screen, #hud')) screen.remove();
+  document.body.insertAdjacentHTML('beforeend', '<div class="screen show"><div><h1>NO 3D</h1><p>This game needs WebGL, and the browser could not start it on this computer.</p><p class="dim"></p></div></div>');
+  document.querySelector('.screen .dim').textContent = error.message;
+  throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PALETTE.background);
+scene.fog = new THREE.Fog(PALETTE.background, 30, 70);
+
+const camera = new THREE.OrthographicCamera(-10,10,10,-10,.1,160);
+// Lit this way, a MeshStandardMaterial shows close to its PALETTE colour in dark and light themes alike.
+const _light = PALETTE.mode === 'light';
+scene.add(new THREE.HemisphereLight('#ffffff', PALETTE.background, _light ? 0.7 : 0.9));
+const sun = new THREE.DirectionalLight('#ffffff', _light ? 1.2 : 1.5);
+sun.position.set(6, 15, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 50 });
+scene.add(sun);
+
+// Aim the camera down at a width × depth area around target, tilted from the horizontal, and back it
+// off until all four corners of the area are inside the window with a margin. Call it from resized().
+function fitCamera(width, depth, { tilt = 0.9, target = [0, 0, 0], margin = 0.9 } = {}) {
+  const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => new THREE.Vector3(target[0] + x * width / 2, target[1], target[2] + z * depth / 2));
+  const place = distance => {
+    camera.position.set(target[0], target[1] + distance * Math.sin(tilt), target[2] + distance * Math.cos(tilt));
+    camera.lookAt(...target);
+    camera.updateMatrixWorld();
+  };
+  const fits = () => corners.every(corner => {
+    if (corner.clone().applyMatrix4(camera.matrixWorldInverse).z >= 0) return false;   // behind the camera
+    const p = corner.clone().project(camera);
+    return Math.abs(p.x) <= margin && Math.abs(p.y) <= margin;
+  });
+  let near = 0.5, far = 1000;
+  for (let i = 0; i < 40; i++) {
+    const distance = (near + far) / 2;
+    place(distance);
+    if (fits()) far = distance; else near = distance;
+  }
+  place(far);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (typeof resized === 'function') resized();
+});
+
+// Keys. isHeld() is what is down now. wasPressed() is what went down since it was last asked: once per
+// frame for the screens, and once per simulation step inside update(), so a press is never lost or doubled.
+const ACTIONS = {
+  left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
+  brake:['ShiftLeft','ShiftRight','KeyB'], fresh:['KeyR'], action: ['Space', 'Enter'], pause: ['Escape', 'KeyP'], leave: ['KeyQ'], mute: ['KeyM'], help: ['Slash'],
+};
+const _held = new Set(), _pressed = new Set(), _stepPressed = new Set();
+let _inStep = false;
+const isHeld = action => ACTIONS[action].some(code => _held.has(code));
+const wasPressed = action => ACTIONS[action].some(code => (_inStep ? _stepPressed : _pressed).has(code));
+addEventListener('keydown', event => {
+  if (Object.values(ACTIONS).flat().includes(event.code)) event.preventDefault();
+  const moving = ['left', 'right', 'up', 'down'].some(action => ACTIONS[action].includes(event.code));
+  if (!event.repeat || (KEY_REPEAT && moving)) { _pressed.add(event.code); _stepPressed.add(event.code); }
+  _held.add(event.code);
+  _unlockSound();
+});
+addEventListener('keyup', event => _held.delete(event.code));
+addEventListener('blur', () => _held.clear());
+
+// The mouse, for games that want it. pointer.x/y run -1..1 across the window; wasClicked(button) works
+// like wasPressed (0 left, 1 middle, 2 right); pick(objects) is the nearest hit under the pointer, or null.
+const pointer = new THREE.Vector2(), _clicks = new Set(), _stepClicks = new Set(), _raycaster = new THREE.Raycaster();
+const wasClicked = (button = 0) => (_inStep ? _stepClicks : _clicks).has(button);
+renderer.domElement.addEventListener('pointermove', event => pointer.set(event.clientX / innerWidth * 2 - 1, -(event.clientY / innerHeight) * 2 + 1));
+renderer.domElement.addEventListener('pointerdown', event => { _clicks.add(event.button); _stepClicks.add(event.button); _unlockSound(); });
+renderer.domElement.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('mousedown', event => { if (event.target.closest('button')) event.preventDefault(); });  // a clicked button must not keep focus for Space
+function pick(objects) {
+  _raycaster.setFromCamera(pointer, camera);
+  return _raycaster.intersectObjects(objects, true)[0] ?? null;
+}
+function pickPlane(y = 0) {
+  _raycaster.setFromCamera(pointer, camera);
+  return _raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -y), new THREE.Vector3());
+}
+
+// Sound, synthesized so the game stays one file. Browsers allow it only after a key press or click.
+let _audio = null, _muted = saved.get('muted', false);
+function _unlockSound() {
+  try { _audio ??= new AudioContext(); _audio.resume(); } catch {}
+}
+function sound(freq = 440, seconds = 0.1, type = 'square', slideTo = freq, volume = 0.15) {
+  if (_muted || _audio?.state !== 'running') return;
+  const t = _audio.currentTime, osc = _audio.createOscillator(), gain = _audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(1, slideTo), t + seconds);
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  osc.connect(gain).connect(_audio.destination);
+  osc.start(t);
+  osc.stop(t + seconds);
+}
+// Noise for knocks, thuds, explosions and mechanical clicks: lower `tone` sounds duller.
+function noise(seconds = 0.15, volume = 0.2, tone = 2000) {
+  if (_muted || _audio?.state !== 'running') return;
+  const t = _audio.currentTime, buffer = _audio.createBuffer(1, Math.ceil(_audio.sampleRate * seconds), _audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const source = _audio.createBufferSource(), filter = _audio.createBiquadFilter(), gain = _audio.createGain();
+  source.buffer = buffer;
+  filter.type = 'lowpass';
+  filter.frequency.value = tone;
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+  source.connect(filter).connect(gain).connect(_audio.destination);
+  source.start(t);
+}
+
+const $ = id => document.getElementById(id);
+let state = 'title', score = 0, best = saved.get('best', null), shake = 0;
+let _helpFrom = 'title';
+
+// =============================================================================
+// THE GAME — replace this whole section with your game, keeping its shape:
+//   build()            once, at load: meshes, materials, lights, anything reused
+//   reset()            before every round: put everything back to the start
+//   update(dt)         every fixed step while playing: input, movement, rules
+//   draw(dt, alpha)    optional, every frame in every state: animation and effects that change no rules
+//   resized()          optional, at load and when the window changes: fit the camera
+//   screenInput(code)  optional, keys on the title and end screens; return true to keep a key from starting
+//   score              what the HUD shows; set it as the game goes
+//   random()           use instead of Math.random(), so #seed=1 plays the same round every time
+//   endRound(won, { title, detail })   call when the round is lost (false) or won (true)
+// =============================================================================
+const T=THREE,P=PALETTE,pi=Math.PI,tau=2*pi,V=T.Vector3
+const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t), black=0,white=0xffffff
+const ink=mix(P.cyan,black,.967),gold=mix(P.yellow,white,.26),paper=mix(gold,white,.78)
+for(const [k,c] of Object.entries({ink,gold,paper}))document.documentElement.style.setProperty('--'+k,c.getStyle())
+const mat=(color,metalness=.15,roughness=.51)=>new T.MeshStandardMaterial({color,metalness,roughness})
+const flat=color=>new T.MeshBasicMaterial({color})
+const brass=mat(mix(P.yellow,P.orange,.18).multiplyScalar(.69),.5,.41),trim=mat(gold,.4,.25),bronze=mat(mix(P.orange,black,.73),.44),iron=mat(mix(P.cyan,black,.92)),dark=mat(ink)
+const aqua=mix(P.cyan,P.green,.17).multiplyScalar(2.8),acid=mix(P.green,P.yellow,.04).multiplyScalar(1.18),purple=mix(P.magenta,P.blue,.18)
+const lit=flat(aqua),lime=flat(acid),red=flat(P.red),shine=flat(gold),hidden=flat(purple)
+function texture(n,paint){
+ const c=document.createElement('canvas');c.width=c.height=n;paint(c.getContext('2d'),n)
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t
+}
+const studio=texture(512,(c,n)=>{
+ const g=c.createLinearGradient(0,0,0,n)
+ for(const [i,col] of [[0,ink],[.22,paper],[.31,white],[.42,P.cyan],[.49,ink],[.56,ink],[.61,P.yellow],[.68,ink],[.87,P.cyan],[1,paper]])g.addColorStop(i,new T.Color(col).getStyle())
+ c.fillStyle=g;c.fillRect(0,0,n,n)
+ for(let i of [30,66,270,400]){c.fillStyle=paper.getStyle();c.fillRect(i,65,24,169)}
+})
+studio.mapping=T.EquirectangularReflectionMapping;scene.environment=studio;scene.environmentIntensity=.42
+const cache=new Map()
+function geo(k,f){if(!cache.has(k))cache.set(k,f());return cache.get(k)}
+function add(parent,o,x=0,y=0,z=0){parent.add(o);o.position.set(x,y,z);return o}
+const group=(...a)=>add(a[0],new T.Group(),...a.slice(1))
+function mesh(p,g,m,...a){let o=add(p,new T.Mesh(g,m),...a);o.receiveShadow=true;return o}
+function box(p,m,x,y,z,w,h,d){const o=mesh(p,geo('b',()=>new T.BoxGeometry()),m,x,y,z);o.scale.set(w,h,d);return o}
+function disc(p,m,x,y,z,r,h,n=32){let o=mesh(p,geo('d'+n,()=>new T.CylinderGeometry(1,1,1,n)),m,x,y,z);o.scale.set(r,h,r);return o}
+function ring(p,m,x,y,z,r,w,vertical=false){const o=mesh(p,geo('r'+r+','+w,()=>new T.TorusGeometry(r,w,8,56)),m,x,y,z);if(!vertical)o.rotation.x=pi/2;return o}
+function orb(p,m,x,y,z,r){const o=mesh(p,geo('s',()=>new T.SphereGeometry(1,40,24)),m,x,y,z);o.scale.setScalar(r);return o}
+const mist=texture(128,(c,n)=>{let g=c.createRadialGradient(64,64,0,64,64,64);for(let [t,a] of [[0,1],[.25,.42],[1,0]])g.addColorStop(t,'rgba(255,255,255,'+a+')');c.fillStyle=g;c.fillRect(0,0,n,n)})
+function glow(p,color,x,y,z,size,opacity=.52){
+ let o=add(p,new T.Sprite(new T.SpriteMaterial({map:mist,color,transparent:true,blending:T.AdditiveBlending,opacity,depthWrite:false})),x,y,z)
+ o.scale.setScalar(size);return o
+}
+function gear(p,x,y,z,r,m,n=20){
+ const g=group(p,x,y,z)
+ const geom=geo('gear'+n,()=>{
+  let s=new T.Shape()
+  for(let i=0;i<n;i++)for(let [j,d] of [[0,.865],[.16,1],[.56,1],[.7,.865]]){
+   let a=(i+j)*tau/n;s[i+j?'lineTo':'moveTo'](d*Math.sin(a),d*Math.cos(a))
+  }
+  let hole=new T.Path();hole.absarc(0,0,.69,0,tau,false);s.holes.push(hole)
+  return new T.ExtrudeGeometry(s,{depth:.09,bevelSegments:1,bevelSize:.012,bevelThickness:.012,curveSegments:24})
+ })
+ const wheel=mesh(g,geom,m);wheel.rotation.x=-pi/2
+ for(let i=0;i<4;i++)box(g,m,0,.04,0,1.47,.08,.085).rotation.y=i*pi/4
+ disc(g,m,0,.05,0,.23,.16);disc(g,iron,0,.14,0,.13,.045)
+ if(m===brass)for(const part of g.children)part.castShadow=true
+ g.scale.setScalar(r);return g
+}
+const decks=Array.from({length:4},(_,i)=>{
+ let m=mat(white,.23,.65)
+ m.map=texture(256,(c,n)=>{
+  c.fillStyle=mix(P.cyan,P.muted,.45).multiplyScalar(.27+i*.045).getStyle();c.fillRect(0,0,n,n)
+  for(let j=0;j<9000;j++){
+   c.fillStyle=random()<.5?'rgba(0,0,0,.09)':'rgba(255,255,255,.052)'
+   c.fillRect(random()*n,random()*n,random()*6,random()*2)
+  }
+  c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.23)';c.strokeRect(3,3,250,250)
+  c.strokeStyle=ink.getStyle();c.strokeRect(10,10,236,236)
+  for(let a=0;a<4;a++){
+   c.translate(n,0);c.rotate(pi/2);c.fillStyle=gold.getStyle();c.fillRect(15,15,5,5)
+   c.beginPath();c.moveTo(11,34);c.lineTo(34,11);c.stroke()
+  }
+ });return m
+})
+const belt=mat(white)
+belt.map=texture(128,(c,n)=>{
+ c.fillStyle=ink.getStyle();c.fillRect(0,0,n,n)
+ for(let i=0;i<4;i++){
+  c.fillStyle=iron.color.getStyle();c.fillRect(0,i*32,128,29)
+  c.strokeStyle=gold.getStyle();c.lineWidth=7;c.beginPath();c.moveTo(i*32+26,18);c.lineTo(i*32+9,64);c.lineTo(i*32+26,110);c.stroke()
+ }
+});belt.map.wrapS=T.RepeatWrapping
+const maps=[
+ ['  s..P.. ',' .....s. ',' ...~... ','s..>..b.s',' ..~.... ',' .s...s. ','   .@.   '],
+ [' s...P.s ',' ..~~... ',' b.. ..b ','s.<<.>>.s',' ..~.~.. ',' s.....s ','  .@..   '],
+ ['s..P..s  ','..~..~..s',' b.  .~..','s..>>..bs','..~..~.. ',' s..b..s ','  s.@.   ']]
+const names=['The Foundry','Twin Escapements','The Grand Orrery']
+const world=group(scene),back=group(scene),gears=[],boards=[],dust=[],pulses=[]
+let ball,shadow,halo,board,level,remaining,first,wrong,delay,home,x,z,y,vx,vz,vy,ground,braking,elapsed=0,msg=0,transition=0,saveTick=0
+const yaw=.56,C=Math.cos(yaw),S=Math.sin(yaw),R=.585
+function height(z){return Math.min(1.18,Math.max(0,(-z-1)*.59))}
+const colors=[P.orange,aqua,P.magenta,P.yellow].map(c=>flat(new T.Color(c).multiplyScalar(1.3)))
+function stone(b,x,h,z){
+ const g=group(b.root,x,h,z)
+ disc(g,iron,0,.08,0,.75,.16,8);disc(g,brass,0,.21,0,.69,.15,8)
+ disc(g,dark,0,.31,0,.56,.15,8);ring(g,trim,0,.39,0,.51,.04)
+ const gem=mesh(g,geo('gem',()=>new T.OctahedronGeometry(.55)),new T.MeshStandardMaterial({color:purple,emissive:purple,emissiveIntensity:.52,flatShading:true,roughness:.21,metalness:.45}),0,.97,0)
+ gem.scale.y=1.28;gem.castShadow=true
+ const mark=group(g,0,1,0);mark.rotation.order='YXZ';mark.rotation.y=yaw;mark.rotation.x=-.7
+ const badge=disc(mark,dark,0,0,.54,.39,.045);badge.rotation.x=pi/2
+ ring(mark,trim,0,0,.57,.385,.026,true)
+ mark.scale.setScalar(1.13)
+ const rune=group(mark,0,0,.58),aura=glow(g,purple,0,1,0,2.6)
+ const sigils=[]
+ for(let i=0;i<5;i++){
+  const shape=group(rune),m=i===4?hidden:colors[i];sigils.push(shape)
+  if(i===4||i===1)ring(shape,m,0,0,0,i===4?.13:.22,.04,true)
+  if(i===4){for(let k of [-1,1])box(shape,m,0,k*.208,0,.067,.108,.03)}
+  else if(i===1)orb(shape,m,0,0,0,.06)
+  else if(i===3){for(let k=0;k<2;k++)box(shape,m,0,0,0,.08,.51,.04).rotation.z=k*pi/2}
+  else for(let k=0;k<3;k++){let edge=group(shape);edge.rotation.z=k*tau/3+(i===2?pi:0);box(edge,m,0,-.126,0,.48,.066,.03)}
+ }
+ b.stones.push({x,z,g,gem,aura,sigils,mark,flip:0,inside:false})
+}
+function portal(b,x,h,z){
+ const g=group(b.root,x,h,z);g.rotation.y=yaw
+ disc(g,bronze,0,.12,0,1.18,.24);disc(g,brass,0,.28,0,1.06,.12);disc(g,dark,0,.38,0,.94,.11)
+ const wheel=gear(g,0,1.64,0,1.58,brass,24);wheel.rotation.x=pi/2
+ for(let o of wheel.children.slice(1))o.visible=false
+ ring(g,trim,0,1.64,.16,1.26,.085,true);ring(g,bronze,0,1.64,.12,1.1,.13,true)
+ const light=ring(g,lit,0,1.64,.24,1.02,.06,true)
+ const pool=disc(g,iron,0,1.64,.08,1.04,.08);pool.rotation.x=pi/2
+ const lock=group(g,0,1.64,.26)
+ ring(lock,trim,0,.19,0,.23,.065,true);box(lock,brass,0,-.12,.05,.69,.5,.16);orb(lock,dark,0,-.08,.14,.091);box(lock,dark,0,-.18,.14,.07,.17,.03)
+ const aura=glow(g,aqua,0,1.64,.46,4,.35)
+ for(let k of [-1,1]){disc(g,bronze,k*1.25,.54,0,.24,1.08,8);disc(g,trim,k*1.25,1.08,0,.26,.12);orb(g,lit,k*1.25,1.26,0,.17)}
+ b.portal={x,z,wheel,light,pool,lock,aura}
+}
+// Batch stationary components by material and geometry.
+function batch(root){
+ root.updateMatrixWorld(true)
+ const sets={}
+ root.traverse(o=>{if(o.isMesh)(sets[o.geometry.id+'-'+o.material.id]??=[]).push(o)})
+ for(let a of Object.values(sets)){
+  let inst=new T.InstancedMesh(a[0].geometry,a[0].material,a.length)
+  a.forEach((o,i)=>inst.setMatrixAt(i,o.matrixWorld));inst.receiveShadow=true;world.add(inst)
+  inst.visible=false;root.userData.parts.push(inst)
+ }
+ root.clear()
+}
+function makeBoard(rows){
+ const root=group(world),fixed=group(world),b={root,rows,stones:[],bumpers:[],bubbles:[],wheels:[]}
+ fixed.userData.parts=b.parts=[]
+ rows.forEach((row,j)=>[...row].forEach((ch,i)=>{
+  if(ch===' ')return
+  let x=2*(i-4),z=2*(j-3),h=height(z),pit=ch==='~',slope=j===2
+  const g=group(fixed,x,h,z)
+  if(slope){g.rotation.x=Math.atan(.59);g.scale.z=Math.hypot(1,.59)}
+  box(g,iron,0,-.69,0,1.99,1.08,1.99)
+  box(g,bronze,0,-1.19,0,1.93,.26,1.93)
+  box(g,brass,0,-1.01,0,2,.082,2)
+  box(g,brass,0,-.22,0,1.998,.15,1.998)
+  box(g,pit?lime:decks[Math.floor(random()*4)],0,pit?-.16:-.08,0,1.974,.16,1.974)
+  for(let k=0;k<4;k++){
+   const off=[[0,1],[1,0],[0,-1],[-1,0]][k]
+   if(!pit&&(rows[j+off[1]]?.[i+off[0]]||' ' )!==' ')continue
+   let edge=group(g);edge.rotation.y=k*pi/2
+   box(edge,pit?bronze:brass,0,.022,.91,2,.11,.17)
+   box(edge,pit?lime:trim,0,.087,.89,1.85,.018,.028)
+   if(!pit){
+    box(edge,bronze,0,-.58,.99,.31,1.26,.14)
+    for(let y of [-.38,-.81])disc(edge,trim,0,y,1.08,.07,.06,8).rotation.x=pi/2
+    box(edge,brass,0,.05,.92,.33,.115,.22)
+   }
+  }
+  if(ch==='@')b.spawn={x,z}
+  if(ch==='s')stone(b,x,h,z)
+  if(ch==='P')portal(b,x,h,z)
+  if(pit){
+   glow(root,acid,x,h+.2,z,3)
+   for(let n=0;n<9;n++)b.bubbles.push(orb(root,shine,x+1.5*(random()-.5),h,z+1.5*(random()-.5),.06))
+  }
+  if('<>'.includes(ch)){
+   const track=group(g);if(ch==='>')track.rotation.y=pi
+   box(track,belt,0,.026,0,2,.05,1.58)
+   for(let s of [-1,1])box(track,brass,0,.06,s*.81,2,.11,.08)
+  }
+  if(ch==='b'){
+   let spring=group(root,x,h,z);b.bumpers.push({x,z,spring})
+   disc(spring,bronze,0,.17,0,.63,.34)
+   for(let i=0;i<4;i++)ring(spring,i===3?red:trim,0,.33+i*.14,0,.46,.074)
+   disc(spring,red,0,.84,0,.69,.19);disc(spring,trim,0,.97,0,.62,.1);disc(spring,iron,0,1.04,0,.48,.08)
+   ring(spring,red,0,1.09,0,.34,.064)
+  }
+  if((i+j)%3===0){
+   disc(g,bronze,0,-1.6,0,.68,.8,8);disc(g,brass,0,-2,0,.54,.14)
+   disc(g,iron,0,-2.34,0,.39,.62);disc(g,brass,0,-2.66,0,.31,.12)
+  }
+ }))
+ for(let [x,z,r] of [[-7,-5,2.55],[6,4,2.2],[-4,6,1.65],[8,-3,1.5]]){
+  b.wheels.push(gear(root,x,-.66,z,r,brass));disc(fixed,bronze,x,-1.23,z,.49,1.56)
+ }
+ batch(fixed);root.visible=false;boards.push(b)
+}
+let pad=null,prev=[],stick=[0,0],resumeData=null
+window.startKey=()=>{if(state==='title'){_unlockSound();startRound()}}
+function poll(){
+ let pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)
+ let active=pads.find(p=>p.buttons.some(b=>b.pressed)||p.axes.some(v=>Math.abs(v)>.3))||pads.find(p=>p.index===pad?.index)||pads[0]
+ if(!active&&pad&&state==='playing')show('paused')
+ pad=active
+ const buttons=pad?.buttons.map(b=>b.pressed||b.value>.22)||[]
+ const menu=['title','won','over'].includes(state)
+ const map=['Space',null,'Slash','KeyM',null,'KeyR',null,null,menu?'Escape':'KeyQ',menu?'Space':'Escape']
+ if(state==='help'&&buttons.some((v,i)=>v&&!prev[i]))show(_helpFrom)
+ else for(let i=0;i<map.length;i++)if(map[i]&&buttons[i]&&!prev[i]){
+  _unlockSound()
+  dispatchEvent(new KeyboardEvent('keydown',{code:map[i]}))
+  dispatchEvent(new KeyboardEvent('keyup',{code:map[i]}))
+ }
+ prev=buttons
+ stick=[0,1].map(i=>{let v=pad?.axes[i]||0;return Math.sign(v)*Math.max(0,(Math.abs(v)-.16)/.84)})
+ stick[0]+=+!!buttons[15]-!!buttons[14];stick[1]+=+!!buttons[13]-!!buttons[12]
+}
+function rumble(ms,power){
+ const a=pad?.vibrationActuator||pad?.hapticActuators?.[0]
+ try{if(a?.playEffect)a.playEffect('dual-rumble',{duration:ms,strongMagnitude:power,weakMagnitude:power*.75})?.catch(()=>{})
+ else a?.pulse?.(power,ms)?.catch(()=>{})}catch{}
+}
+addEventListener('keydown',e=>{
+ if(e.code==='KeyR'&&['title','paused'].includes(state)){resumeData=null;if(!FIXED_SEED)saved.remove('state');startRound()}
+ if(e.code==='Slash'&&state==='playing'){_helpFrom='playing';show('help');_pressed.delete('Slash')}
+})
+addEventListener('blur',()=>{if(state==='playing')show('paused')})
+// A shared sound bus keeps scheduled resonances and the rolling bed responsive to mute.
+let audioBus,rollGain,rollPitch,rollFilter
+function prepareSound(){
+ if(!_audio||_audio.state!=='running')return false
+ if(audioBus)return true
+ const ctx=_audio
+ audioBus=ctx.createGain()
+ audioBus.gain.value=_muted?0:1
+ audioBus.connect(ctx.destination)
+ rollGain=ctx.createGain();rollGain.gain.value=0;rollGain.connect(audioBus)
+ rollPitch=ctx.createOscillator();rollPitch.frequency.value=55
+ const body=ctx.createGain();body.gain.value=.36
+ rollPitch.connect(body).connect(rollGain);rollPitch.start()
+ const grit=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate)
+ const samples=grit.getChannelData(0)
+ let seed=42
+ for(let i=0;i<samples.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;samples[i]=seed/2147483648-1}
+ const loop=ctx.createBufferSource();loop.buffer=grit;loop.loop=true
+ rollFilter=ctx.createBiquadFilter();rollFilter.type='lowpass';rollFilter.Q.value=3
+ loop.connect(rollFilter).connect(rollGain);loop.start()
+ return true
+}
+function rollSound(){
+ if(!prepareSound())return
+ const now=_audio.currentTime,live=state==='playing'&&!transition
+ const speed=live&&ground?Math.min(1,Math.hypot(vx-beltForce*3,vz)/9):0
+ audioBus.gain.setTargetAtTime(_muted||state==='paused'||state==='help'?0:1,now,.012)
+ rollGain.gain.setTargetAtTime(.115*speed*(braking?.38:1),now,.038)
+ rollPitch.frequency.setTargetAtTime(46+speed*61,now,.05)
+ rollFilter.frequency.setTargetAtTime(105+speed*690,now,.045)
+}
+function clink(note,gain=.09,length=.55,wait=0){
+ if(_muted||!prepareSound())return
+ const t=_audio.currentTime+wait
+ for(const [ratio,volume,decay] of [[1,1,1],[2.012,.37,.69],[3.86,.21,.33],[5.43,.095,.16]]){
+  const o=_audio.createOscillator(),env=_audio.createGain(),end=t+length*decay
+  o.frequency.value=note*ratio
+  env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(gain*volume,t+.004)
+  env.gain.exponentialRampToValueAtTime(.00001,end)
+  o.connect(env).connect(audioBus);o.start(t);o.stop(end+.01)
+ }
+}
+function chord(notes,spacing=.055,gain=.067,delay=0){
+ notes.forEach((n,i)=>clink(n,gain,1.55,delay+i*spacing))
+}
+function fanfare(finale){
+ chord([196,293.66,392,493.88,587.33,783.99],.115,.084)
+ chord([196,392,493.88,587.33],.015,.055,.64)
+ if(finale)chord([261.63,392,523.25,659.25,784,1046.5],.042,.076,1.07)
+}
+
+let beltForce=0,shimmer,shimmerTime=0,sparkIndex=0
+const links=[],sparks=[],sparkDummy=new T.Object3D(),upAxis=new V(0,1,0)
+let shards
+function buildFX(){
+ const curve=new T.QuadraticBezierCurve3(new V(),new V(.5,2,0),new V(1,0,0))
+ // Both tube layers share the same arch. Its local X axis spans the pair.
+ for(let i=0;i<4;i++){
+  const root=group(world);root.matrixAutoUpdate=false;root.visible=false
+  const layers=[.022,.075,.16].map((radius,j)=>{
+   const material=new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.AdditiveBlending})
+   const shape=geo('arch'+j,()=>{
+    const geometry=new T.TubeGeometry(curve,48,radius,8,false)
+    const pos=geometry.attributes.position
+    // Keep cross sections thin when stretching an arch across the whole deck.
+    for(let k=0;k<pos.count;k++){
+     const u=Math.floor(k/9)/48
+     pos.setXYZ(k,u,4*u*(1-u)+radius*Math.cos(k%9*pi/4),radius*Math.sin(k%9*pi/4))
+    }
+    return geometry
+   })
+   const o=mesh(root,shape,material);o.frustumCulled=false
+   return material
+  })
+  links.push({root,layers,tip:glow(world,gold,0,0,0,1.65),time:0})
+ }
+ shimmer=glow(world,aqua,0,0,0,3.6);shimmer.visible=false
+ shards=add(world,new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending}),96))
+ shards.frustumCulled=false;shards.count=0
+ for(let i=0;i<96;i++)sparks.push({p:new V(),v:new V(),c:new T.Color(),life:0})
+}
+function linkPair(a,b){
+ const l=links[a.id],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)
+ const h=height(a.z)+.68,dy=height(b.z)-height(a.z)
+ l.root.matrix.set(dx,0,-dz/d,a.x,dy,1.22+d*.065,0,h,dz,0,dx/d,a.z,0,0,0,1)
+ l.root.matrixWorldNeedsUpdate=true
+ l.time=1.8;l.root.visible=l.tip.visible=true
+ const c=colors[a.id].color
+ l.layers.forEach((m,i)=>m.color.copy(c).lerp(new T.Color(white),i?0:.72))
+ l.tip.material.color.copy(c)
+}
+function burst(px,py,pz,color,rising=false){
+ for(let i=0;i<(rising?42:27);i++){
+  const p=sparks[sparkIndex++%sparks.length],a=i*2.39996+elapsed,r=rising?.32+.76*random():.12
+  p.p.set(px+Math.sin(a)*r,py,pz+Math.cos(a)*r)
+  const speed=rising?-.38:1.5+random()*4.5
+  p.v.set(Math.sin(a)*speed,1+random()*(rising?2:4.7),Math.cos(a)*speed)
+  p.life=p.total=(rising?.52:.21)+random()*.33;p.rising=rising
+  p.c.set(i%4===0?paper:i%4===1?gold:color)
+ }
+}
+function animateFX(dt){
+ let n=0
+ for(let p of sparks){
+  if(p.life<=0||(p.life-=dt)<=0)continue
+  const f=p.life/p.total
+  p.v.y-=dt*(p.rising?1:15);p.p.addScaledVector(p.v,dt)
+  sparkDummy.position.copy(p.p);axis.copy(p.v).normalize()
+  sparkDummy.quaternion.setFromUnitVectors(upAxis,axis)
+  sparkDummy.scale.set(.044*f,(p.rising?.13:.24)*f,.044*f)
+  sparkDummy.updateMatrix();shards.setMatrixAt(n,sparkDummy.matrix);shards.setColorAt(n++,p.c)
+ }
+ shards.count=n
+ if(n){shards.instanceMatrix.needsUpdate=true;shards.instanceColor.needsUpdate=true}
+ for(let l of links){
+  if(l.time<=0)continue
+  l.time=Math.max(0,l.time-dt)
+  l.root.visible=l.tip.visible=l.time>0
+  const u=Math.min(1,(1.8-l.time)*1.4),fade=Math.min(1,l.time*1.5)
+  l.tip.position.set(u,4*u*(1-u),0).applyMatrix4(l.root.matrix)
+  l.tip.material.opacity=fade
+  l.layers.forEach((m,j)=>m.opacity=fade*[.96,.31,.115][j])
+ }
+ shimmer.visible=shimmerTime>0
+ if(shimmer.visible){
+  shimmerTime-=dt;shimmer.position.set(x,y+R,z)
+  shimmer.material.opacity=Math.max(0,shimmerTime)*(.83+.32*Math.cos(shimmerTime*29))
+ }
+}
+
+function build(){
+ buildFX()
+ sun.shadow.bias=-.00025;sun.shadow.normalBias=.025
+ const receiver=mesh(world,new T.PlaneGeometry(26,23),new T.ShadowMaterial({opacity:.45,depthWrite:false}),0,-1.64,0)
+ receiver.rotation.x=-pi/2
+
+ camera.position.set(30*S,27,30*C);camera.lookAt(0,0,0)
+ scene.fog=new T.Fog(ink,44,69)
+ scene.background=texture(1024,(c,n)=>{
+  let g=c.createRadialGradient(619,401,0,540,500,705)
+  g.addColorStop(0,mix(P.cyan,black,.65).getStyle());g.addColorStop(.65,ink.getStyle());g.addColorStop(1,mix(ink,black,.85).getStyle())
+  c.fillStyle=g;c.fillRect(0,0,n,n)
+  for(let i=0;i<1400;i++){c.fillStyle=paper.getStyle();c.globalAlpha=random()*.54;c.fillRect(random()*n,random()*n,1,1)}
+ })
+ const rim=new T.DirectionalLight(mix(aqua,white,.35),.7);rim.position.set(-5,7,-7);scene.add(rim)
+ sun.position.set(-6,15,6);sun.intensity=1.38
+ const bgMetal=mat(mix(P.cyan,black,.978),.36)
+ for(let [u,v,r] of [[-13,6,6.5],[12,-8,6],[-15,-7,4.5],[16,4,5],[4,13,6.8],[-4,-14,5.5],[-23,0,4]]){
+  const g=gear(back,u*C+(v-11)*S,-10,(v-11)*C-u*S,r,bgMetal,32)
+  gears.push(g);ring(g,bronze,0,.1,0,.79,.009)
+  disc(back,bgMetal,g.position.x,-17,g.position.z,r*.105,18)
+ }
+ const pos=[]
+ for(let i=0;i<520;i++)pos.push((random()-.5)*52,random()*18-13,(random()-.5)*52)
+ const dustGeo=new T.BufferGeometry();dustGeo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ dust.push(add(back,new T.Points(dustGeo,new T.PointsMaterial({color:gold,size:.095,transparent:true,map:mist,opacity:.92,depthWrite:false}))))
+ maps.forEach(makeBoard)
+ ball=group(world);orb(ball,mat(paper,.95,.108),0,0,0,R).castShadow=true
+ for(let k of [-1,1])ring(ball,brass,0,k*.089,0,R-.006,.032)
+ ring(ball,lit,0,0,0,R,.027)
+ for(let s of [-1,1]){disc(ball,brass,0,s*.552,0,.215,.05);disc(ball,lit,0,s*.59,0,.14,.046)}
+ shadow=disc(world,new T.MeshBasicMaterial({color:black,opacity:.58,transparent:true}),0,0,0,.59,.015)
+ halo=ring(world,lit,0,0,0,.78,.036)
+ for(let i=0;i<10;i++){let o=ring(world,new T.MeshBasicMaterial({transparent:true}),0,0,0,1,.035);o.visible=false;pulses.push(o)}
+ if(!FIXED_SEED){
+  let data=saved.get('state',null)
+  if(boards[data?.level]&&Array.isArray(data.ids)&&data.ids.length===boards[data.level].stones.length&&data.time>0&&Array.isArray(data.done))resumeData=data
+ }
+}
+function resized(){
+ const title=state==='title',tall=innerWidth<=innerHeight,a=innerWidth/innerHeight
+ const span=title?(tall?Math.max(24/a,38):Math.max(34/a,19.7)):Math.max(22.4/a,19)
+ const dx=title&&!tall?span*a*.182:0,dy=title&&tall?-span*.22:0
+ Object.assign(camera,{left:-span*a/2-dx,right:span*a/2-dx,top:span/2-dy,bottom:-span/2-dy})
+ camera.updateProjectionMatrix()
+}
+function checkpoint(){
+ if(FIXED_SEED||remaining<=0)return
+ saved.set('state',{level,time:remaining,score,ids:board.stones.map(s=>s.id),done:board.stones.map(s=>s.done),home})
+}
+function spawn(){
+ beltForce=0
+ x=home.x;z=home.z;y=height(z);vx=vz=vy=0;ground=true;braking=false
+}
+function loadLevel(n,data){
+ level=n;board=boards[level]
+ for(let b of boards){b.root.visible=b===board;for(let o of b.parts)o.visible=b===board}
+ remaining=data?.time??[115,98,95][level];home=data?.home||board.spawn
+ first=wrong=null;delay=transition=0;msg=0;$('notice').textContent=''
+ const ids=board.stones.map((s,i)=>Math.floor(i/2))
+ for(let i=ids.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+ board.stones.forEach((s,i)=>{s.id=data?.ids[i]??ids[i];s.done=data?.done[i]||false;s.inside=false;s.flip=0;s.mark.rotation.y=yaw})
+ spawn();for(let o of pulses)o.visible=false
+ for(const l of links){l.time=0;l.tip.visible=l.root.visible=false}
+ shimmer.visible=false;shimmerTime=0
+ for(const p of sparks)p.life=0
+ shards.count=0
+ $('chamber').textContent='0'+(n+1)+' / 03  ·  '+names[n];refresh()
+}
+function reset(){
+ score=resumeData?.score||0
+ loadLevel(resumeData?.level||0,resumeData)
+ if(state!=='title'||resumeData)checkpoint()
+ if(state!=='title')resumeData=null
+}
+function refresh(){
+ let count=0
+ for(let s of board.stones){
+  let open=s.done||s===first||s===wrong,id=open?s.id:4
+  s.sigils.forEach((o,i)=>o.visible=i===id)
+  const c=open?colors[id].color:purple
+  s.gem.material.color.copy(c);s.gem.material.emissive.copy(c);s.aura.material.color.copy(c)
+  s.g.scale.y=s.done?.46:1
+  if(s.done)count++
+ }
+ board.open=count===board.stones.length
+ const p=board.portal;p.lock.visible=!board.open;p.pool.material=board.open?lit:iron;p.aura.material.opacity=board.open?.96:.28
+ $('pairs').textContent=board.open?'Portal open':count/2+' / '+board.stones.length/2+' pairs'
+}
+function say(t,d=1.6){$('notice').textContent=t;msg=d}
+function pulse(color,ms=80,power=.35){
+ const o=pulses.find(p=>!p.visible)||pulses[0];o.visible=true;o.position.set(x,y+.14,z);o.material.color.set(color);o.scale.setScalar(.48);o.material.opacity=1
+ rumble(ms,power)
+}
+function strike(s){
+ if(wrong||s.done||s===first)return
+ s.flip=.25
+ burst(s.x,height(s.z)+1,s.z,colors[s.id].color)
+ pulse(colors[s.id].color);noise(.065,.19,6300)
+ clink([392,493.88,587.33,659.25][s.id],.105,.7)
+ clink(1380+s.id*76,.028,.17,.035)
+ if(!first){first=s;say(['Fire  ·  Upright triangle','Sun  ·  Circle','Water  ·  Inverted triangle','Earth  ·  Cross'][s.id],999)}
+ else if(first.id===s.id){
+  linkPair(first,s)
+  first.done=s.done=true;first=null;score+=250;remaining+=6;home={x:s.x,z:s.z}
+  pulse(gold,130,.6)
+  chord([[261.63,392,523.25,659.25],[329.63,493.88,659.25,783.99],[293.66,440,587.33,739.99],[392,493.88,587.33,783.99]][s.id],.065,.075,.075)
+  checkpoint()
+  say('Pair sealed  ·  +6s')
+ }else{wrong=s;delay=.94;sound(180,.28,'triangle',94);say(['Fire','Sun','Water','Earth'][first.id]+'  /  '+['Fire','Sun','Water','Earth'][s.id]+'  ·  No match',1.1)}
+ refresh()
+ if(board.open){say('Brass Portal open',3);chord([523.25,659.25,783.99,1046.5],.09,.06,.42)}
+}
+function tile(x,z){return board.rows[Math.floor(z/2+3.5)]?.[Math.floor(x/2+4.5)]||' '}
+const axis=new V()
+function update(dt){
+ if(transition>0){
+  if((transition-=dt)<=0){loadLevel(level+1);checkpoint();say(names[level],2)}
+  return
+ }
+ remaining-=dt
+ if(remaining<=0){
+  remaining=0;resumeData=null;if(!FIXED_SEED)saved.remove('state')
+  sound(240,.9,'triangle',48);rumble(360,.7)
+  return endRound(false,{title:'Time ran out',detail:names[level]+'  ·  '+score+' points'})
+ }
+ if((saveTick-=dt)<=0){checkpoint();saveTick=1}
+ if(msg>0&&(msg-=dt)<=0)$('notice').textContent=''
+ if(wrong&&(delay-=dt)<=0){first=wrong=null;refresh()}
+ let a=+isHeld('right')-isHeld('left')+stick[0],b=+isHeld('down')-isHeld('up')+stick[1],len=Math.max(1,Math.hypot(a,b))
+ let brake=isHeld('brake')||prev[1]||prev[6]||prev[7]
+ if(brake&&!braking){pulse(aqua,98,.54);sound(580,.24,'sine',68);noise(.12,.11,620)}
+ braking=brake
+ if(ground&&wasPressed('action')){
+  vy=8.1;ground=false;pulse(gold,72,.56);noise(.12,.17,700);sound(110,.26,'triangle',490)
+ }
+ // Blend the forces at seams over the marble's contact area.
+ const dx=(a*C+b*S)/len,dz=(b*C-a*S)/len
+ const ramp=T.MathUtils.smoothstep(-z,.87,1.23)*(1-T.MathUtils.smoothstep(-z,2.77,3.13))
+ const ch=tile(x,z),beltTarget=ground?(ch==='>'?1:ch==='<'?-1:0):0
+ beltForce=T.MathUtils.damp(beltForce,beltTarget,beltTarget?13:18,dt)
+ const reverse=dx*vx+dz*vz<-.15
+ const thrust=ground?(reverse?35:27):7
+ vx+=dx*thrust*dt;vz+=dz*thrust*dt
+ if(ground){
+  vz+=ramp*6.35*dt
+  vx+=beltForce*17*dt
+ }
+ const drag=brake?24:ground?3.04+ramp*.52:.52
+ const friction=Math.exp(-drag*dt)
+ vx*=friction;vz*=friction
+ let speed=Math.hypot(vx,vz)
+ if(ground&&speed>0){
+  // Rolling resistance stops the last little drift. The magnet holds a slope.
+  const resistance=brake?22:1.25+ramp*.7
+  const limited=Math.min(10.6,Math.max(0,speed-resistance*dt))
+  vx*=limited/speed;vz*=limited/speed;speed=limited
+  if(speed>.001)ball.rotateOnWorldAxis(axis.set(vz,0,-vx).normalize(),Math.hypot(speed,.59*ramp*vz)*dt/R)
+ }
+ x+=vx*dt;z+=vz*dt
+ let h=height(z),t=tile(x,z)
+ if(t===' '||t==='~')ground=false
+ if(!ground){
+  vy-=22*dt;y+=vy*dt
+  if(t!==' '&&t!=='~'&&y<=h&&y>h-.36&&vy<=0){
+   ground=true;if(vy< -3){noise(.082,.21,550);clink(172+Math.min(10,-vy)*5,.105,.35);pulse(paper,48,.35);shake=.088}
+   vy=0
+  }
+ }
+ if(ground)y=h
+ if(y< -3.6||(t==='~'&&y<=h+.02)){
+  const acidHit=t==='~';shake=.33;noise(.46,.28,acidHit?4100:760);sound(230,.41,'sine',48);remaining-=5
+  pulse(acidHit?acid:P.red,210,.8);spawn();pulse(aqua);shimmerTime=.95
+  burst(x,y+.06,z,aqua,true);chord([392,587.33,783.99],.07,.048,.12)
+  say((acidHit?'Acid':'Fell')+'  ·  −5s');return
+ }
+ for(let s of board.bumpers){
+  const dx=x-s.x,dz=z-s.z,d=Math.hypot(dx,dz)
+  if(d<1.23&&y<h+1.04&&y>=h-.18){
+   const nx=d?dx/d:1,nz=d?dz/d:0
+   x=s.x+nx*1.24;z=s.z+nz*1.24;vx=nx*10;vz=nz*10;vy=3;ground=false
+   pulse(P.red,125,.75);clink(277,.15,.6);clink(554,.075,.41,.045);shake=.17;s.spring.scale.y=.45
+  }
+ }
+ for(let s of board.stones){
+  const d=Math.hypot(x-s.x,z-s.z)
+  if(d<1.12&&y<h+1.4&&y>=h-.2&&!s.inside&&!wrong){strike(s);s.inside=true}
+  if(d>1.23)s.inside=false
+ }
+ let p=board.portal
+ if(Math.hypot(x-p.x,z-p.z)<1.24&&ground){
+  if(!board.open){if(msg<=0)say('Match all pairs to unlock')}
+  else{
+   score+=Math.ceil(remaining)*10;rumble(290,.74);pulse(aqua)
+   fanfare(level===2)
+   if(level===2){
+    resumeData=null;if(!FIXED_SEED)saved.remove('state')
+    return endRound(true,{title:'Master Alchemist',detail:'Three portals crossed  ·  '+score+' points'})
+   }
+   transition=1.25;say('Chamber complete  ·  +'+Math.ceil(remaining)*10,2)
+  }
+ }
+}
+let lastScreen='',lastPad
+function draw(dt){
+ poll()
+ rollSound()
+ if(lastScreen!==state||lastPad!==!!pad){
+  lastScreen=state;lastPad=!!pad;resized()
+  if(state==='playing')resumeData=null
+  $('go').textContent=pad?'A':'SPACE';$('begin').textContent=resumeData?'Continue':'Begin journey'
+  $('tips').textContent=(resumeData?(pad?'RB':'R')+'  New run   ·   ':'')+(pad?'X   Controls     ·     Y   Sound':'?   Controls     ·     M   Sound')
+  $('hint').textContent=pad?'Stick / D-pad   Roll     ·     A   Jump     ·     B / LT / RT   Brake     ·     Start   Pause':'WASD / Arrows   Roll     ·     Space   Jump     ·     Shift   Brake     ·     Esc   Pause'
+ }
+ if(state==='paused'||state==='help')return
+ elapsed+=dt
+ animateFX(dt)
+ ball.position.set(x,y+R,z)
+ shadow.position.set(x,height(z)+.03,z);shadow.rotation.x=z< -1&&z> -3?.533:0;shadow.visible=![' ','~'].includes(tile(x,z))
+ halo.position.set(x,y+.1,z);halo.visible=!!braking||state==='title'||shimmerTime>0;halo.scale.setScalar(1+.08*Math.sin(elapsed*6))
+ for(let o of pulses)if(o.visible){o.scale.addScalar(dt*4);if((o.material.opacity-=dt*2.15)<=0)o.visible=false}
+ for(let s of board.stones){
+  s.flip=Math.max(0,s.flip-dt)
+  s.mark.rotation.y=yaw-tau*(s.flip/.25)**2
+  s.gem.rotation.y=elapsed*1.3
+  s.aura.material.opacity=(s.done?.24:s===first?.92:.5)+.16*Math.sin(elapsed*3+s.x)
+ }
+ for(let s of board.bumpers)s.spring.scale.y=T.MathUtils.damp(s.spring.scale.y,1,9,dt)
+ board.bubbles.forEach((o,i)=>{let f=(elapsed*.83+i*.143)%1;o.position.y=height(o.position.z)+f*.56;o.scale.setScalar(.085*(1-f))})
+ belt.map.offset.x=elapsed*1.55
+ board.portal.wheel.rotation.y=elapsed*(board.open?1.3:.13)
+ board.wheels.forEach((o,i)=>o.rotation.y=elapsed*(i%2?.26:-.26))
+ gears.forEach((o,i)=>o.rotation.y=elapsed*(i%2?.04:-.04))
+ dust[0].position.y=Math.sin(elapsed*.29)*1.8
+ const t=Math.max(0,Math.ceil(remaining));$('timer').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+ $('timer').style.color=t<16?'var(--red)':'var(--gold)'
+}
+// =============================================================================
+// THE FRAME, PART TWO: screens, rounds and the loop. Keep it.
+// =============================================================================
+$('best').textContent = best === null ? '—' : formatScore(best);
+
+function show(next) {
+  state = next;
+  for (const id of ['title', 'paused', 'over', 'help']) $(id).classList.toggle('show', id === next || (id === 'over' && next === 'won'));
+}
+
+function startRound() {
+  reset();
+  _stepPressed.clear();               // the key that started the round is not its first move
+  _stepClicks.clear();
+  show('playing');
+  clink(392,.09,.42);
+}
+
+function endRound(won, { title, detail } = {}) {
+  if (state !== 'playing') return;
+  // A first round that scored nothing sets no best worth cheering.
+  const isBest = BEST_IS === 'lower' ? won && (best === null || score < best) : score > (best ?? 0);
+  if (isBest) { best = score; saved.set('best', best); $('best').textContent = formatScore(best); }
+  $('over-title').textContent = title ?? (won ? 'YOU WIN' : 'GAME OVER');
+  $('over-detail').textContent = detail ?? `Score ${formatScore(score)}`;
+  $('over-best').textContent = isBest ? 'New best!' : '';
+  show(won ? 'won' : 'over');
+}
+
+for (const line of document.querySelectorAll('.leave')) line.hidden = history.length <= 1;
+
+// The loop: keys → fixed-step simulation → draw → render. Game rules never run in draw.
+const STEP = 1 / 120, _clock = new THREE.Clock();
+let _accumulator = 0;
+
+function frame() {
+  const dt = Math.min(_clock.getDelta(), 0.1);       // a hidden window must not leap ahead
+
+  if (wasPressed('mute')) { _muted = !_muted; saved.set('muted', _muted); }
+  if (state === 'help') {
+    if (_pressed.size) show(_helpFrom);
+  } else if (wasPressed('help') && state !== 'playing') {
+    _helpFrom = state;
+    show('help');
+  } else if ((state === 'title' || state === 'over' || state === 'won') && wasPressed('pause') && history.length > 1) {
+    history.back();                                      // back to Game Vibes, which opened the game
+  } else if (state === 'title' || state === 'over' || state === 'won') {
+    const kept = typeof screenInput === 'function' && [..._pressed].some(code => screenInput(code));
+    if (!kept && (wasPressed('action') || wasClicked(0))) startRound();
+  } else if (state === 'paused') {
+    if (wasPressed('pause')) show('playing');
+    else if (wasPressed('leave') && history.length > 1) history.back();   // back to Game Vibes, mid-round
+  } else if (wasPressed('pause')) {
+    show('paused');
+  } else {
+    _accumulator += dt;
+    for (let steps = 0; _accumulator >= STEP && steps < 12 && state === 'playing'; steps++) {
+      _inStep = true;
+      update(STEP);
+      _inStep = false;
+      _stepPressed.clear();
+      _stepClicks.clear();
+      _accumulator -= STEP;
+    }
+  }
+  if (state !== 'playing') { _accumulator = 0; _stepPressed.clear(); _stepClicks.clear(); }
+  _pressed.clear();
+  _clicks.clear();
+
+  if (typeof draw === 'function') draw(dt, _accumulator / STEP);
+  $('score').textContent = formatScore(score);
+  shake = Math.max(0, shake - dt);
+  const shakeX = (Math.random() - 0.5) * shake, shakeY = (Math.random() - 0.5) * shake;
+  camera.position.x += shakeX;
+  camera.position.y += shakeY;
+  renderer.render(scene, camera);
+  camera.position.x -= shakeX;
+  camera.position.y -= shakeY;
+}
+
+build();
+if (typeof resized === 'function') resized();
+reset();
+renderer.setAnimationLoop(frame);
+</script>
+</body>
+</html>
